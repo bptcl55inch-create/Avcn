@@ -490,7 +490,7 @@
                     <i class="fa-solid fa-bolt mr-1"></i>Quiz Từ Vựng & Ngữ Pháp
                 </button>
                 <button onclick="switchPracticeSubMode('clinical')" id="subtab-clinical" class="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fa-solid fa-user-doctor text-sky-500 mr-1"></i>Ca Lâm Sàng (14)
+                    <i class="fa-solid fa-truck-medical text-red-500 mr-1"></i>Khoa Cấp Cứu
                 </button>
                 <button onclick="switchPracticeSubMode('boss')" id="subtab-boss" class="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fa-solid fa-dragon text-purple-500 mr-1"></i>Đấu Boss AI 1v1
@@ -536,6 +536,10 @@
                         <span id="quiz-q-type" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Điền từ</span>
                         <span id="quiz-unit-tag" class="text-xs font-semibold text-slate-400">Unit 1: Blood</span>
                     </div>
+                    <div id="quiz-timer-wrap" class="hidden mb-3">
+                        <div class="flex items-center justify-between text-[11px] font-extrabold text-sky-600 dark:text-sky-300 mb-1"><span>⚡ GẤP RÚT</span><span id="quiz-timer-text">15s</span></div>
+                        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div id="quiz-timer-bar" class="h-full bg-sky-500" style="width:100%"></div></div>
+                    </div>
                     <p id="quiz-question-text" class="text-base sm:text-xl font-extrabold text-slate-800 dark:text-white leading-relaxed"></p>
                 </div>
 
@@ -559,65 +563,73 @@
                 </div>
             </div>
 
-            <!-- SUB-VIEW B: CHẨN ĐOÁN LÂM SÀNG (CLINICAL CASE SIMULATOR) -->
+            <!-- SUB-VIEW B: KHOA CẤP CỨU (CA LÂM SÀNG GẤP RÚT) -->
             <div id="subview-clinical" class="hidden flex-1 flex flex-col">
-                <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm mb-4">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-                            <i class="fa-solid fa-clipboard-user text-lg"></i>
+                <div class="rounded-3xl overflow-hidden border border-red-900/70 bg-slate-950 text-slate-100 shadow-xl">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-red-700 to-red-900">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+                            <span class="font-black tracking-widest text-xs sm:text-sm">EMERGENCY DEPARTMENT</span>
                         </div>
-                        <div>
-                            <h3 class="text-sm font-extrabold text-slate-800 dark:text-white">Hồ Sơ Bệnh Án Trực Tuyến</h3>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Áp dụng từ vựng Y khoa để xử lý ca lâm sàng thực tế</p>
-                        </div>
+                        <div class="text-xs font-mono font-bold flex items-center gap-3"><span>ER-ON CALL</span><span id="er-clock">--:--</span></div>
                     </div>
-                    <span class="px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-extrabold border border-sky-200 dark:border-sky-500/30">
-                        Ca bệnh <span id="clin-idx">1</span> / <span id="clin-total">14</span>
-                    </span>
-                </div>
 
-                <div class="bg-white dark:bg-slate-900 rounded-3xl border-2 border-sky-100 dark:border-slate-800 shadow-md overflow-hidden mb-4">
-                    <div class="bg-gradient-to-r from-sky-600 to-teal-600 text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <div id="clin-avatar" class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl font-black">🧑</div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h4 id="clin-patient-name" class="font-extrabold text-base sm:text-lg">Bệnh nhân: Nguyễn Văn A</h4>
-                                    <span id="clin-unit-tag" class="px-2 py-0.5 rounded bg-white/20 text-[10px] font-bold">Unit 1: Blood</span>
-                                </div>
-                                <p id="clin-vitals" class="text-xs text-sky-100 font-mono mt-0.5">Mạch: 118 bpm • Huyết áp: 85/50 mmHg</p>
+                    <div id="er-lobby" class="p-6 sm:p-8 text-center space-y-4">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-red-600/20 text-red-400 flex items-center justify-center text-3xl"><i class="fa-solid fa-truck-medical"></i></div>
+                        <h3 class="text-xl font-black tracking-wide">CA TRỰC CẤP CỨU</h3>
+                        <p class="text-sm text-slate-300 max-w-md mx-auto leading-relaxed">Xe cấp cứu đang đưa bệnh nhân vào. Mỗi ca là một tình huống bằng tiếng Anh thiếu một từ — chọn đúng từ y khoa trong <b class="text-red-400">15 giây</b> để cứu bệnh nhân.</p>
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold">
+                            <span class="px-2.5 py-1 rounded-lg bg-red-600">ESI 1 · Hồi sức</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-orange-500">ESI 2 · Khẩn cấp</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-900">ESI 3 · Cần sớm</span>
+                        </div>
+                        <button onclick="erStartShift()" class="px-6 py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-sm shadow-lg transition"><i class="fa-solid fa-bell mr-1.5"></i>Bắt đầu ca trực (10 bệnh nhân)</button>
+                    </div>
+
+                    <div id="er-game" class="hidden p-3 sm:p-4 space-y-3">
+                        <div class="grid grid-cols-4 gap-2 text-center">
+                            <div class="rounded-xl bg-slate-900 border border-slate-800 py-2"><p class="text-[10px] text-slate-400 font-bold uppercase">Giường</p><p id="er-bed" class="font-black text-sm">1/10</p></div>
+                            <div class="rounded-xl bg-slate-900 border border-emerald-900 py-2"><p class="text-[10px] text-emerald-400 font-bold uppercase">Cứu sống</p><p id="er-saved" class="font-black text-sm text-emerald-400">0</p></div>
+                            <div class="rounded-xl bg-slate-900 border border-red-900 py-2"><p class="text-[10px] text-red-400 font-bold uppercase">Biến chứng</p><p id="er-lost" class="font-black text-sm text-red-400">0</p></div>
+                            <div class="rounded-xl bg-slate-900 border border-amber-900 py-2"><p class="text-[10px] text-amber-400 font-bold uppercase">Chuỗi</p><p id="er-streak" class="font-black text-sm text-amber-400">0 🔥</p></div>
+                        </div>
+
+                        <div class="rounded-2xl bg-black border border-slate-800 p-3">
+                            <div class="flex items-center justify-between mb-2">
+                                <span id="er-triage" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-red-600">ESI 1</span>
+                                <span id="er-unit" class="text-[11px] font-mono text-slate-400"></span>
                             </div>
+                            <div class="grid grid-cols-4 gap-2 text-center font-mono">
+                                <div><p class="text-[10px] text-slate-500">HR</p><p id="er-hr" class="text-xl font-black text-emerald-400">--</p></div>
+                                <div><p class="text-[10px] text-slate-500">BP</p><p id="er-bp" class="text-xl font-black text-emerald-400">--</p></div>
+                                <div><p class="text-[10px] text-slate-500">SpO₂</p><p id="er-spo2" class="text-xl font-black text-sky-400">--</p></div>
+                                <div><p class="text-[10px] text-slate-500">RR</p><p id="er-rr" class="text-xl font-black text-amber-400">--</p></div>
+                            </div>
+                            <svg viewBox="0 0 300 60" class="w-full h-12 mt-2" preserveAspectRatio="none">
+                                <path id="er-ecg" d="M0 30 H40 L48 30 L54 8 L60 52 L66 30 H110 L118 30 L124 8 L130 52 L136 30 H180 L188 30 L194 8 L200 52 L206 30 H250 L258 30 L264 8 L270 52 L276 30 H300" fill="none" stroke="#34d399" stroke-width="2" pathLength="300" stroke-dasharray="300">
+                                    <animate attributeName="stroke-dashoffset" from="300" to="0" dur="2s" repeatCount="indefinite"/>
+                                </path>
+                            </svg>
+                            <div class="flex items-center justify-between text-[11px] font-black mt-1.5"><span id="er-status" class="text-emerald-400">● CRITICAL — CẦN XỬ TRÍ NGAY</span><span id="er-timer-text" class="text-red-400 font-mono">15s</span></div>
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1"><div id="er-timer-bar" class="h-full bg-red-500" style="width:100%"></div></div>
+                        </div>
+
+                        <div class="rounded-2xl bg-slate-900 border border-slate-700 p-4">
+                            <p class="text-[10px] font-black tracking-widest text-red-400 mb-1.5"><i class="fa-solid fa-clipboard-user mr-1"></i>CHART · ATTENDING NOTE</p>
+                            <p id="er-sentence" class="text-base sm:text-lg font-bold leading-relaxed text-white"></p>
+                        </div>
+
+                        <div id="er-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+                        <div id="er-feedback" class="hidden rounded-2xl p-4 border animate-pop">
+                            <h4 id="er-fb-title" class="font-black text-sm mb-1.5"></h4>
+                            <p id="er-fb-body" class="text-xs sm:text-sm leading-relaxed whitespace-pre-line"></p>
+                            <p class="text-xs mt-2 text-amber-300"><i class="fa-solid fa-lightbulb mr-1"></i><span id="er-fb-tip"></span></p>
+                            <button id="er-next-btn" onclick="erNext()" class="mt-3 w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-sm transition">Bệnh nhân tiếp theo <i class="fa-solid fa-arrow-right ml-1"></i></button>
                         </div>
                     </div>
 
-                    <div class="p-5 sm:p-6">
-                        <div class="mb-4">
-                            <span class="text-[11px] uppercase font-extrabold tracking-wider text-sky-600 dark:text-sky-400 block mb-1">
-                                <i class="fa-solid fa-stethoscope mr-1"></i>Tình huống lâm sàng & Y lệnh:
-                            </span>
-                            <p id="clin-scenario" class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed font-medium"></p>
-                        </div>
-
-                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 mb-4">
-                            <p id="clin-question" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white"></p>
-                        </div>
-
-                        <div id="clin-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-                    </div>
-                </div>
-
-                <div id="clin-feedback" class="hidden rounded-2xl p-4 sm:p-5 border transition-all animate-pop mb-4">
-                    <div class="flex items-start gap-3">
-                        <div id="clin-fb-icon" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white font-bold"></div>
-                        <div class="flex-1">
-                            <h4 id="clin-fb-title" class="font-extrabold text-sm sm:text-base mb-1"></h4>
-                            <p id="clin-fb-explain" class="text-xs sm:text-sm leading-relaxed"></p>
-                        </div>
-                    </div>
-                    <button onclick="nextClinicalCase()" class="mt-4 w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow transition active:scale-98 flex items-center justify-center gap-2">
-                        <span>Tiếp nhận ca bệnh tiếp theo</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
+                    <div id="er-summary" class="hidden p-6 sm:p-8 text-center space-y-3"></div>
                 </div>
             </div>
 
@@ -1784,29 +1796,8 @@
             }
         ];
 
-        // 6. CLINICAL CASES BANK (19 CA LÂM SÀNG TỔNG HỢP)
-        const CLINICAL_CASES = [
-            { unit: '1', unitName: 'Blood', avatar: '🚑', patient: 'Trần Minh Quân (29 tuổi)', vitals: 'Mạch: 128 bpm • HA: 80/45 mmHg • Nhóm máu: Type A', scenario: 'Bệnh nhân nhập viện cấp cứu do vết thương động mạch đùi, chảy máu ồ ạt. Kho máu bệnh viện hiện hết nhóm máu A, chỉ còn nhóm máu O và nhóm máu B.', question: 'Bạn cần chỉ định truyền nhóm máu nào để đảm bảo tương thích (compatible) với bệnh nhân?', options: ['Type O (Universal donor)', 'Type B', 'Plasma only', 'Platelet concentrate'], answer: 0, explain: 'Người mang nhóm máu O (Type O) là người cho máu phổ thông (universal donor), hồng cầu không mang kháng nguyên A/B nên truyền an toàn cho bệnh nhân nhóm máu A.' },
-            { unit: '1', unitName: 'Blood', avatar: '🩸', patient: 'Lê Thị Hoa (42 tuổi)', vitals: 'Nhóm máu: Type AB • Chẩn đoán: Thiếu máu nặng sau sinh', scenario: 'Bệnh nhân mang nhóm máu hiếm Type AB cần truyền máu gấp. Hiện tại ngân hàng máu chỉ có sẵn túi máu nhóm Type A.', question: 'Quyết định y khoa nào sau đây là chính xác?', options: ['Truyền máu Type A (tương thích với Type AB)', 'Từ chối vì chỉ nhận được Type AB', 'Chỉ truyền huyết tương (plasma)', 'Chờ máu Type B vì Type A gây đông máu'], answer: 0, explain: 'Theo bảng truyền máu: Nhóm máu AB (Type AB) là nhóm chuyên nhận, có thể nhận máu an toàn từ người có nhóm máu A (Type A).' },
-            { unit: '1', unitName: 'Blood', avatar: '🔬', patient: 'Phạm Hoàng Nam (55 tuổi)', vitals: 'Tiền sử: Rối loạn đông máu • Xét nghiệm mạch vành', scenario: 'Bác sĩ cảnh báo bệnh nhân về nguy cơ hình thành khối đông bên trong lòng mạch máu ("within blood vessels"), có thể gây tắc mạch não hoặc nhồi máu cơ tim.', question: 'Thuật ngữ y khoa chỉ khối máu đông nguy hiểm này là gì?', options: ['Clot', 'Transfusion', 'Red blood cell', 'Universal donor'], answer: 0, explain: 'Clot (cục máu đông) rất cần thiết để cầm máu ngoài vết thương, nhưng nếu hình thành bên trong mạch máu (clotting within blood vessels) sẽ cực kỳ nguy hiểm.' },
-            { unit: '2', unitName: 'Bones', avatar: '🧒', patient: 'Bé Bảo An (7 tuổi)', vitals: 'Té ngã chống tay khi chơi công viên • X-quang cẳng tay', scenario: 'Phim X-quang cho thấy xương cẳng tay của bé còn mềm ("young, soft bone") bị uốn cong và gãy một bên vỏ xương chứ không đứt lìa hoàn toàn.', question: 'Chẩn đoán loại gãy xương chính xác trên phim X-quang là gì?', options: ['Greenstick fracture (Gãy cành tươi)', 'Compound fracture (Gãy hở)', 'Comminuted fracture (Gãy vụn)', 'Stress fracture (Rạn xương)'], answer: 0, explain: 'Greenstick fracture (gãy cành tươi) đặc trưng ở trẻ em có xương mềm ("young, soft bone") khi bị uốn cong.' },
-            { unit: '2', unitName: 'Bones', avatar: '🏍️', patient: 'Đặng Quốc Bảo (24 tuổi)', vitals: 'Tai nạn xe máy • Vết thương hở cẳng chân phải', scenario: 'Khi khám cấp cứu tại hiện trường, bác sĩ thấy đầu xương chày gãy đâm thủng rách qua lớp da ("protruding through the skin"), chảy nhiều máu.', question: 'Đây là tình trạng gãy xương gì cần phẫu thuật cấp cứu chống nhiễm trùng?', options: ['Compound fracture', 'Stress fracture', 'Impacted fracture', 'Greenstick fracture'], answer: 0, explain: 'Compound fracture (gãy xương hở) có dấu hiệu nhận biết kinh điển là "bone protruding through the skin" (xương đâm xuyên qua da).' },
-            { unit: '2', unitName: 'Bones', avatar: '🏃', patient: 'Vũ Thu Trang (21 tuổi - VĐV Marathon)', vitals: 'Đau âm ỉ bàn chân sau giải chạy 42km • Không biến dạng', scenario: 'X-quang độ phân giải cao phát hiện một vết nứt nhỏ ("a minor crack in a bone") ở xương bàn chân do quá tải vận động, không cần nắn chỉnh xương.', question: 'Chẩn đoán nào phù hợp nhất với ca bệnh này?', options: ['Stress fracture', 'Comminuted fracture', 'Displaced fracture', 'Compound fracture'], answer: 0, explain: 'Stress fracture (gãy xương do mỏi/rạn xương) là một vết nứt nhỏ ("a minor crack in a bone"), điều trị đơn giản, không cần nắn chỉnh.' },
-            { unit: '2', unitName: 'Bones', avatar: '🏗️', patient: 'Ngô Văn Hùng (48 tuổi)', vitals: 'Ngã giàn giáo từ độ cao 4m • X-quang xương đùi', scenario: 'Lực va đập cực mạnh khiến xương đùi của bệnh nhân bị vỡ nát thành nhiều mảnh nhỏ ("broken into several pieces"), ca phẫu thuật kết hợp xương rất phức tạp.', question: 'Thuật ngữ mô tả tình trạng xương vỡ thành nhiều mảnh là gì?', options: ['Comminuted fracture', 'Greenstick fracture', 'Stress fracture', 'Marrow damage'], answer: 0, explain: 'Comminuted fracture (gãy vụn/gãy nát) có dấu hiệu nhận biết là "broken/split into several pieces" (vỡ thành nhiều mảnh).' },
-            { unit: '3', unitName: 'Hospital equipment', avatar: '🧰', patient: 'Kho Vật Tư & Kiểm Soát Nhiễm Khuẩn', vitals: 'Cuối ca trực điều dưỡng • Cần hủy bơm tiêm và găng tay đã dùng', scenario: 'Sau khi tiêm thuốc và thay băng cho bệnh nhân, điều dưỡng cầm trên tay ống tiêm (syringe) đã sử dụng và đôi găng tay cao su (latex gloves) dính máu.', question: 'Quy trình phân loại rác thải y tế nào là đúng quy định an toàn?', options: ['Ống tiêm vào sharps container; găng tay vào biohazard waste container', 'Cả hai bỏ chung vào thùng rác sinh hoạt', 'Ống tiêm rửa sạch để tái sử dụng', 'Găng tay bỏ vào sharps container'], answer: 0, explain: 'Vật sắc nhọn như kim/ống tiêm (syringe) phải bỏ vào hộp đựng vật sắc nhọn (sharps container), còn găng tay cao su (latex gloves) bỏ vào thùng rác nguy hại sinh học (biohazard waste container).' },
-            { unit: '4', unitName: 'Parts of the body 1', avatar: '⚽', patient: 'Lê Minh Khôi (20 tuổi - Cầu thủ)', vitals: 'Bàn chân bị lật xoắn mạnh khi tiếp đất • Đau nhói cổ chân', scenario: 'Bệnh nhân nhập viện vì chấn thương thể thao phổ biến nhất vùng chi dưới khi bàn chân bị xoắn vặn ("foot rolls in a twisting motion"), gây sưng đau quanh khớp nối cẳng chân và bàn chân.', question: 'Chẩn đoán phù hợp nhất cho vùng khớp bị tổn thương này là gì?', options: ['Ankle sprain (Bong gân mắt cá chân)', 'Dislocated shoulder (Trật khớp vai)', 'Elbow fracture (Gãy khuỷu tay)', 'Hip dislocation (Trật khớp háng)'], answer: 0, explain: 'Ankle (mắt cá chân) là khớp nối bàn chân với cẳng chân; khi bàn chân bị lật xoắn sẽ gây bong gân mắt cá chân (ankle sprain).' },
-            { unit: '5', unitName: 'Parts of the body 2', avatar: '🩻', patient: 'Hoàng Gia Huy (35 tuổi)', vitals: 'Va đập vùng ngực trước • Khó thở nhẹ khi hít sâu', scenario: 'Bệnh nhân bị chấn thương vùng thân mình (torso), bầm tím phía trước vùng bảo vệ tim và phổi, đồng thời đau nhói vùng lõm thắt lưng phía sau.', question: 'Hai vùng giải phẫu tương ứng được đề cập là gì?', options: ['Rib cage (lồng ngực) và Small of the back (lõm thắt lưng)', 'Forehead (trán) và Jaw (xương hàm)', 'Ankle (mắt cá) và Wrist (cổ tay)', 'Esophagus (thực quản) và Appendix (ruột thừa)'], answer: 0, explain: 'Rib cage là khung xương sườn bảo vệ tim phổi ở mặt trước thân mình, còn small of the back là vùng lõm thắt lưng ở mặt sau.' },
-            { unit: '6', unitName: 'Parts of the body 3', avatar: '🚲', patient: 'Nguyễn Ngọc Mai (19 tuổi)', vitals: 'Té xe đạp đập mặt xuống đường • Chảy máu vùng miệng & trán', scenario: 'Khám vùng mặt ghi nhận vết cắt sâu phía trên lông mày, vết trầy ở má trái gần tai và phần môi trên sưng tấy chảy máu.', question: 'Từ vựng tiếng Anh chính xác lần lượt chỉ "trán", "má" và "môi" là gì?', options: ['Forehead, Cheek, Lips', 'Jaw, Eyebrow, Nose', 'Shoulder blade, Chest, Groin', 'Elbow, Knee, Ankle'], answer: 0, explain: 'Forehead (trán - nằm trên lông mày), Cheek (má - bên dưới mắt, gần tai) và Lips (môi).' },
-            { unit: '7', unitName: 'Respiratory system', avatar: '🌬️', patient: 'Trần Thị Lan (31 tuổi)', vitals: 'Thở khò khè (wheezing), ho khan • Tiền sử dị ứng', scenario: 'Bệnh nhân mắc bệnh phổi mạn tính gây viêm đường dẫn khí và ống phế quản (bronchial tubes). Bác sĩ kê đơn thuốc dùng qua ống hít thay vì thuốc viên.', question: 'Bệnh lý của bệnh nhân và động từ chỉ cách dùng thuốc đúng là gì?', options: ['Asthma — Inhale medicine', 'Emphysema — Exhale medicine', 'Appendicitis — Prescribe pills', 'Ulcer — Transfuse blood'], answer: 0, explain: 'Asthma (hen suyễn) gây viêm ống phế quản; người bệnh điều trị bằng cách hít thuốc (inhale medicine) qua ống hít.' },
-            { unit: '8', unitName: 'Circulatory system', avatar: '❤️', patient: 'Đỗ Văn Thành (58 tuổi)', vitals: 'Huyết áp: 155/95 mmHg • Kiểm tra tuần hoàn máu qua tim phổi', scenario: 'Bác sĩ giải thích hành trình của máu: máu nghèo oxy từ tĩnh mạch chủ (vena cava) đổ về tâm nhĩ phải, sau đó đi qua một mạch máu để lên phổi lấy oxy trước khi rời tim qua động mạch chủ (aorta).', question: 'Mạch máu dẫn máu từ tim lên phổi để lấy oxy được gọi là gì?', options: ['Pulmonary artery (Động mạch phổi)', 'Aorta (Động mạch chủ)', 'Capillary (Mao mạch)', 'Vena cava (Tĩnh mạch chủ)'], answer: 0, explain: 'Máu lên phổi lấy oxy bằng cách đi qua động mạch phổi ("picks up oxygen in the lungs by traveling through the pulmonary artery").' },
-            { unit: '9', unitName: 'Digestive system', avatar: '🍽️', patient: 'Bùi Tuấn Anh (27 tuổi)', vitals: 'Đau âm ỉ vùng bụng dưới bên phải • Sốt nhẹ 38.1°C', scenario: 'Bệnh nhân đau bụng dưới ("pain lower in the abdomen") vùng túi nhỏ hình ống nằm giữa ruột non và ruột già. Bác sĩ nghi ngờ tình trạng viêm cấp tính cần phẫu thuật sớm.', question: 'Chẩn đoán nghi ngờ hàng đầu ở vị trí giải phẫu này là gì?', options: ['Appendicitis (Viêm ruột thừa)', 'Ulcer (Loét dạ dày)', 'Colonoscopy (Nội soi đại tràng)', 'Esophagus problem (Vấn đề thực quản)'], answer: 0, explain: 'Appendix (ruột thừa) nằm giữa ruột non và ruột già; khi bị viêm gây đau vùng bụng dưới gọi là appendicitis (viêm ruột thừa).' },
-            { unit: '12', unitName: 'Nursing', avatar: '👩‍⚕️', patient: 'Phòng khám Đa khoa Tổng quát', vitals: 'Bệnh nhân sốt cao, đau họng, yêu cầu chẩn đoán & kê đơn kháng sinh', scenario: 'Tại phòng khám hiện có điều dưỡng thực hành (LPN), điều dưỡng đăng ký (RN) và điều dưỡng cao cấp/y tá hành nghề (NP).', question: 'Ai là người có đủ thẩm quyền chẩn đoán bệnh ("diagnose illnesses") và kê đơn thuốc ("prescribe")?', options: ['Nurse Practitioner (NP)', 'Licensed Practical Nurse (LPN)', 'Registered Nurse (RN)', 'Tất cả điều dưỡng đều được kê đơn'], answer: 0, explain: 'Nurse Practitioner (NP) có bằng Thạc sĩ, được phép chẩn đoán bệnh và kê đơn thuốc. Trong khi đó LPN tuyệt đối không được kê đơn ("cannot prescribe").' },
-            { unit: '12', unitName: 'Nursing', avatar: '🩹', patient: 'Khoa Cấp cứu Ngoại trú', vitals: 'Bệnh nhân bị đứt tay nhẹ, cần rửa vết thương & băng bó', scenario: 'Bác sĩ chỉ định điều dưỡng thực hành có giấy phép (LPN) xử lý vết thương phần mềm cho bệnh nhân.', question: 'Nhiệm vụ nào dưới đây thuộc đúng phạm vi công việc của LPN?', options: ['Clean the cut and put a bandage on it', 'Prescribe oral antibiotics', 'Diagnose internal organ failure', 'Perform heart transplant'], answer: 0, explain: 'LPN có nhiệm vụ làm sạch vết cắt, băng bó ("clean this cut and put a bandage on it") và phát thuốc theo y lệnh, nhưng không được tự kê đơn.' },
-            { unit: '15', unitName: 'Surgery', avatar: '😷', patient: 'Phòng Tiền Phẫu (Pre-op Room)', vitals: 'Chuẩn bị phẫu thuật cắt bỏ hoàn toàn khối u túi mật', scenario: 'Trước khi vào phòng mổ, một bác sĩ chuyên khoa đến gặp bệnh nhân để giải thích về việc tiêm thuốc làm mất cảm giác và giúp bệnh nhân ngủ suốt ca mổ để không thấy đau.', question: 'Vị bác sĩ này là ai?', options: ['Anesthesiologist', 'Surgeon', 'Licensed Practical Nurse', 'Universal donor'], answer: 0, explain: 'Anesthesiologist (bác sĩ gây mê) phụ trách trao đổi với bệnh nhân về việc gây mê/ngủ trong ca mổ.' },
-            { unit: '15', unitName: 'Surgery', avatar: '🔪', patient: 'Phòng Mổ Số 2 (Operating Room)', vitals: 'Đang tiến hành mở đường rạch da chính xác', scenario: 'Phẫu thuật viên chính yêu cầu dụng cụ thật sắc bén để tạo đường rạch ("make incisions") và sau đó cần dụng cụ để kẹp giữ mạch máu tại chỗ ("hold objects in place").', question: 'Hai dụng cụ phẫu thuật lần lượt được sử dụng là gì?', options: ['Scalpel và Clamp', 'Suture và Anesthesia', 'Clamp và Excision', 'Transplant và Scalpel'], answer: 0, explain: 'Scalpel (dao mổ) dùng để rạch đường chính xác ("make incisions"), còn Clamp (kẹp phẫu thuật) dùng để kẹp giữ cố định ("hold objects in place").' },
-            { unit: 'b2_1', unitName: 'Hospital departments', avatar: '🏥', patient: 'Bệnh nhân Ngoại trú cần chụp CT & Lấy thuốc', vitals: 'Vừa khám xong chấn thương cổ tay • Cầm phiếu chỉ định trên tay', scenario: 'Bác sĩ yêu cầu bệnh nhân lên khoa tạo hình ảnh X-quang và CT scan cho toàn bệnh viện, sau đó ghé nơi cấp phát đơn thuốc 24/7 trước khi về.', question: 'Hai khoa/bộ phận bệnh nhân cần đến lần lượt là gì?', options: ['Radiology và Pharmacy', 'Obstetrics và Pediatrics', 'Dermatology và Pathology', 'Cardiology và Orthopedics'], answer: 0, explain: 'Radiology (khoa chẩn đoán hình ảnh) chụp X-quang/CT scan, còn Pharmacy (nhà thuốc/khoa dược) cấp phát đơn thuốc 24/7.' },
-            { unit: 'b2_2', unitName: 'Hospital staff', avatar: '👩‍⚕️', patient: 'Sản phụ mang thai tuần thứ 32 & Bé sơ sinh', vitals: 'Khám thai định kỳ và kiểm tra sức khỏe cho trẻ nhỏ', scenario: 'Tại bệnh viện đa khoa, mỗi chuyên khoa có một bác sĩ chuyên trách riêng cho phụ nữ mang thai/sinh nở và cho sức khỏe trẻ em.', question: 'Hai chức danh bác sĩ tương ứng lần lượt là gì?', options: ['Obstetrician và Pediatrician', 'Cardiologist và Radiologist', 'Pharmacist và Lab technician', 'General practitioner và Surgeon'], answer: 0, explain: 'Obstetrician (bác sĩ sản khoa) phụ trách thai kỳ và sinh nở; Pediatrician (bác sĩ nhi khoa) chăm sóc sức khỏe trẻ em.' }
-        ];
+        // 6. CA LÂM SÀNG GẤP RÚT (TIẾNG ANH, CHỌN TỪ ĐÚNG THEO NGỮ CẢNH)
+        const CLINICAL_QUIZ = [{"id": "cl_1","unit": "1","unitName": "Blood","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "Type A patient, heavy bleeding. We only have type O blood. Type O is the ____, so it is safe for everyone.","word": "universal donor","distractors": ["universal recipient","blood clot","plasma only"],"meaning": "Type A patient, heavy bleeding. We only have type O blood. Type O is the universal donor, so it is safe for everyone.\n→ Bệnh nhân nhóm A chảy máu nhiều, kho chỉ có máu O. Nhóm O là người cho phổ thông nên an toàn cho mọi người.","tip": "Type O = universal donor (cho được tất cả); Type AB = universal recipient (nhận được tất cả).","speak": "Type A patient, heavy bleeding. We only have type O blood. Type O is the universal donor, so it is safe for everyone.","clinical": true},{"id": "cl_2","unit": "1","unitName": "Blood","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "Her blood type is AB, so she can receive blood from any type. She is a universal ____.","word": "recipient","distractors": ["donor","clot","transfusion"],"meaning": "Her blood type is AB, so she can receive blood from any type. She is a universal recipient.\n→ Cô ấy nhóm máu AB nên nhận máu từ mọi nhóm. Cô là người nhận phổ thông.","tip": "recipient = người nhận; donor = người cho.","speak": "Her blood type is AB, so she can receive blood from any type. She is a universal recipient.","clinical": true},{"id": "cl_3","unit": "1","unitName": "Blood","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "A blood ____ inside a vessel can block the flow to the brain and cause a stroke.","word": "clot","distractors": ["transfusion","plasma","donor"],"meaning": "A blood clot inside a vessel can block the flow to the brain and cause a stroke.\n→ Cục máu đông trong mạch có thể chặn dòng máu lên não và gây đột quỵ.","tip": "clot = cục máu đông; transfusion = việc truyền máu.","speak": "A blood clot inside a vessel can block the flow to the brain and cause a stroke.","clinical": true},{"id": "cl_4","unit": "1","unitName": "Blood","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "The patient needs a blood ____ because he lost two liters in the accident.","word": "transfusion","distractors": ["clot","donor","platelet"],"meaning": "The patient needs a blood transfusion because he lost two liters in the accident.\n→ Bệnh nhân cần truyền máu vì mất hai lít máu trong vụ tai nạn.","tip": "need a transfusion = cần truyền máu.","speak": "The patient needs a blood transfusion because he lost two liters in the accident.","clinical": true},{"id": "cl_5","unit": "2","unitName": "Bones","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "The child's soft bone bent and cracked on one side only. It is a ____ fracture.","word": "greenstick","distractors": ["compound","comminuted","stress"],"meaning": "The child's soft bone bent and cracked on one side only. It is a greenstick fracture.\n→ Xương mềm của bé bị cong và nứt một bên. Đây là gãy cành tươi.","tip": "greenstick fracture: gặp ở trẻ em vì xương còn mềm.","speak": "The child's soft bone bent and cracked on one side only. It is a greenstick fracture.","clinical": true},{"id": "cl_6","unit": "2","unitName": "Bones","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "The broken bone pierced through the skin. This is a ____ fracture and needs emergency surgery.","word": "compound","distractors": ["greenstick","stress","impacted"],"meaning": "The broken bone pierced through the skin. This is a compound fracture and needs emergency surgery.\n→ Đầu xương gãy đâm xuyên qua da. Đây là gãy hở, cần mổ cấp cứu.","tip": "compound fracture = gãy hở (xương chọc ra da), nguy cơ nhiễm trùng.","speak": "The broken bone pierced through the skin. This is a compound fracture and needs emergency surgery.","clinical": true},{"id": "cl_7","unit": "2","unitName": "Bones","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "The runner has a tiny crack in a foot bone from overuse. It is a ____ fracture.","word": "stress","distractors": ["compound","comminuted","displaced"],"meaning": "The runner has a tiny crack in a foot bone from overuse. It is a stress fracture.\n→ Vận động viên chạy có vết nứt nhỏ ở xương bàn chân do dùng quá mức. Đây là rạn xương do quá tải.","tip": "stress fracture = nứt nhỏ do vận động lặp lại.","speak": "The runner has a tiny crack in a foot bone from overuse. It is a stress fracture.","clinical": true},{"id": "cl_8","unit": "2","unitName": "Bones","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "The femur shattered into many pieces. The X-ray shows a ____ fracture.","word": "comminuted","distractors": ["greenstick","stress","compound"],"meaning": "The femur shattered into many pieces. The X-ray shows a comminuted fracture.\n→ Xương đùi vỡ thành nhiều mảnh. X-quang cho thấy gãy vụn.","tip": "comminuted = vỡ thành nhiều mảnh.","speak": "The femur shattered into many pieces. The X-ray shows a comminuted fracture.","clinical": true},{"id": "cl_9","unit": "3","unitName": "Hospital equipment","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "After the injection, the nurse puts the used syringe into the ____ container.","word": "sharps","distractors": ["regular trash","laundry","recycling"],"meaning": "After the injection, the nurse puts the used syringe into the sharps container.\n→ Sau khi tiêm, điều dưỡng bỏ ống tiêm đã dùng vào thùng đựng vật sắc nhọn.","tip": "sharps container = thùng đựng kim tiêm/vật sắc nhọn.","speak": "After the injection, the nurse puts the used syringe into the sharps container.","clinical": true},{"id": "cl_10","unit": "4","unitName": "Parts of the body 1","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "He landed badly and his foot rolled in a twisting motion. Now his ____ is swollen: it is a sprain.","word": "ankle","distractors": ["elbow","shoulder","hip"],"meaning": "He landed badly and his foot rolled in a twisting motion. Now his ankle is swollen: it is a sprain.\n→ Anh ấy tiếp đất sai và bàn chân bị xoắn. Giờ mắt cá chân sưng: đó là bong gân.","tip": "ankle sprain = bong gân mắt cá chân.","speak": "He landed badly and his foot rolled in a twisting motion. Now his ankle is swollen: it is a sprain.","clinical": true},{"id": "cl_11","unit": "5","unitName": "Parts of the body 2","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "The patient has bruising on the front of his chest over the ____ and pain in the small of his back.","word": "rib cage","distractors": ["forehead","jaw","wrist"],"meaning": "The patient has bruising on the front of his chest over the rib cage and pain in the small of his back.\n→ Bệnh nhân bầm tím phía trước ngực vùng lồng ngực và đau vùng thắt lưng.","tip": "rib cage = lồng ngực (bảo vệ tim và phổi); small of the back = lõm thắt lưng.","speak": "The patient has bruising on the front of his chest over the rib cage and pain in the small of his back.","clinical": true},{"id": "cl_12","unit": "6","unitName": "Parts of the body 3","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "She has a deep cut on her ____, just above the eyebrows.","word": "forehead","distractors": ["cheek","jaw","lips"],"meaning": "She has a deep cut on her forehead, just above the eyebrows.\n→ Cô ấy có vết cắt sâu trên trán, ngay phía trên lông mày.","tip": "forehead = trán; cheek = má; lips = môi.","speak": "She has a deep cut on her forehead, just above the eyebrows.","clinical": true},{"id": "cl_13","unit": "6","unitName": "Parts of the body 3","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "He has a scrape on his left ____, near the ear.","word": "cheek","distractors": ["forehead","chin","lips"],"meaning": "He has a scrape on his left cheek, near the ear.\n→ Anh ấy bị trầy ở má trái, gần tai.","tip": "cheek = má.","speak": "He has a scrape on his left cheek, near the ear.","clinical": true},{"id": "cl_14","unit": "7","unitName": "Respiratory system","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "Asthma inflames the bronchial tubes, so the doctor tells her to ____ the medicine through an inhaler.","word": "inhale","distractors": ["exhale","transfuse","prescribe"],"meaning": "Asthma inflames the bronchial tubes, so the doctor tells her to inhale the medicine through an inhaler.\n→ Hen làm viêm phế quản nên bác sĩ bảo cô hít thuốc qua ống hít.","tip": "inhale = hít vào; exhale = thở ra.","speak": "Asthma inflames the bronchial tubes, so the doctor tells her to inhale the medicine through an inhaler.","clinical": true},{"id": "cl_15","unit": "8","unitName": "Circulatory system","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "Blood low in oxygen leaves the heart through the ____ artery to reach the lungs.","word": "pulmonary","distractors": ["aorta","vena cava","capillary"],"meaning": "Blood low in oxygen leaves the heart through the pulmonary artery to reach the lungs.\n→ Máu nghèo oxy rời tim qua động mạch phổi để lên phổi.","tip": "pulmonary = thuộc phổi; aorta mang máu giàu oxy ra khắp cơ thể.","speak": "Blood low in oxygen leaves the heart through the pulmonary artery to reach the lungs.","clinical": true},{"id": "cl_16","unit": "9","unitName": "Digestive system","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "Pain in the lower right abdomen, near the small pouch between the small and large intestines, suggests ____.","word": "appendicitis","distractors": ["an ulcer","asthma","emphysema"],"meaning": "Pain in the lower right abdomen, near the small pouch between the small and large intestines, suggests appendicitis.\n→ Đau bụng dưới bên phải, gần túi nhỏ giữa ruột non và ruột già, gợi ý viêm ruột thừa.","tip": "appendicitis = viêm ruột thừa (đuôi -itis = viêm).","speak": "Pain in the lower right abdomen, near the small pouch between the small and large intestines, suggests appendicitis.","clinical": true},{"id": "cl_17","unit": "12","unitName": "Nursing","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "Only a Nurse ____ can diagnose illnesses and prescribe medicine.","word": "Practitioner","distractors": ["Practical","Registered","Licensed"],"meaning": "Only a Nurse Practitioner can diagnose illnesses and prescribe medicine.\n→ Chỉ điều dưỡng hành nghề (NP) mới được chẩn đoán bệnh và kê đơn thuốc.","tip": "NP = Nurse Practitioner; LPN = Licensed Practical Nurse; RN = Registered Nurse.","speak": "Only a Nurse Practitioner can diagnose illnesses and prescribe medicine.","clinical": true},{"id": "cl_18","unit": "12","unitName": "Nursing","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "The LPN will clean the cut and put a ____ on it.","word": "bandage","distractors": ["scalpel","transplant","prescription"],"meaning": "The LPN will clean the cut and put a bandage on it.\n→ Điều dưỡng LPN sẽ làm sạch vết cắt và băng lại.","tip": "LPN làm việc chăm sóc cơ bản: clean the cut, put on a bandage.","speak": "The LPN will clean the cut and put a bandage on it.","clinical": true},{"id": "cl_19","unit": "15","unitName": "Surgery","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "Before surgery, the ____ explains the numbing injection and keeps you asleep.","word": "anesthesiologist","distractors": ["pharmacist","radiologist","obstetrician"],"meaning": "Before surgery, the anesthesiologist explains the numbing injection and keeps you asleep.\n→ Trước phẫu thuật, bác sĩ gây mê giải thích mũi tiêm tê và giữ cho bạn ngủ.","tip": "anesthesiologist = bác sĩ gây mê (anesthesia = gây mê).","speak": "Before surgery, the anesthesiologist explains the numbing injection and keeps you asleep.","clinical": true},{"id": "cl_20","unit": "15","unitName": "Surgery","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "The surgeon asks for a sharp ____ to make the incision.","word": "scalpel","distractors": ["clamp","syringe","suture"],"meaning": "The surgeon asks for a sharp scalpel to make the incision.\n→ Phẫu thuật viên yêu cầu dao mổ sắc để rạch.","tip": "scalpel = dao mổ; make an incision = rạch một đường.","speak": "The surgeon asks for a sharp scalpel to make the incision.","clinical": true},{"id": "cl_21","unit": "15","unitName": "Surgery","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "She uses a ____ to hold the blood vessel closed during the operation.","word": "clamp","distractors": ["scalpel","syringe","bandage"],"meaning": "She uses a clamp to hold the blood vessel closed during the operation.\n→ Cô dùng kẹp để giữ mạch máu đóng lại trong lúc mổ.","tip": "clamp = kẹp cầm máu.","speak": "She uses a clamp to hold the blood vessel closed during the operation.","clinical": true},{"id": "cl_22","unit": "b2_1","unitName": "Hospital departments","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "Please go to the ____ department for your X-ray and CT scan.","word": "radiology","distractors": ["pharmacy","dermatology","obstetrics"],"meaning": "Please go to the radiology department for your X-ray and CT scan.\n→ Vui lòng đến khoa chẩn đoán hình ảnh để chụp X-quang và CT.","tip": "radiology = khoa chẩn đoán hình ảnh.","speak": "Please go to the radiology department for your X-ray and CT scan.","clinical": true},{"id": "cl_23","unit": "b2_1","unitName": "Hospital departments","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "After your visit, pick up your prescription at the ____.","word": "pharmacy","distractors": ["radiology","pathology","pediatrics"],"meaning": "After your visit, pick up your prescription at the pharmacy.\n→ Sau khi khám, hãy lấy thuốc theo đơn tại nhà thuốc bệnh viện.","tip": "pharmacy = nhà thuốc/khoa dược.","speak": "After your visit, pick up your prescription at the pharmacy.","clinical": true},{"id": "cl_24","unit": "b2_2","unitName": "Hospital staff","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "The doctor who takes care of pregnant women and delivers babies is an ____.","word": "obstetrician","distractors": ["pediatrician","cardiologist","radiologist"],"meaning": "The doctor who takes care of pregnant women and delivers babies is an obstetrician.\n→ Bác sĩ chăm sóc phụ nữ mang thai và đỡ đẻ là bác sĩ sản khoa.","tip": "obstetrician = bác sĩ sản; chú ý mạo từ 'an'.","speak": "The doctor who takes care of pregnant women and delivers babies is an obstetrician.","clinical": true},{"id": "cl_25","unit": "b2_2","unitName": "Hospital staff","quizType": "Ca lâm sàng ⚡ — chọn từ đúng","quizPrompt": "My daughter has a fever, so I am taking her to a ____.","word": "pediatrician","distractors": ["obstetrician","cardiologist","surgeon"],"meaning": "My daughter has a fever, so I am taking her to a pediatrician.\n→ Con gái tôi bị sốt nên tôi đưa cháu đến bác sĩ nhi khoa.","tip": "pediatrician = bác sĩ nhi.","speak": "My daughter has a fever, so I am taking her to a pediatrician.","clinical": true}];
 
         // =====================================================================
         // APPLICATION STATE & STORAGE MANAGEMENT
@@ -1842,8 +1833,6 @@
         let spkAiFeedbacks = {};
         let spkRecordingLine = null;
 
-        let currentClinIndex = 0;
-        let clinAnswered = false;
         let currentERBankFilter = 'ALL';
 
         function loadAppState() {
@@ -2024,11 +2013,17 @@
             const activeView = document.getElementById(`view-${mode}`);
             if (activeView) activeView.classList.remove('hidden');
 
-            if (mode === 'flashcard') renderFlashcard();
-            if (mode === 'xray') renderXrayCase();
-            if (mode === 'speaking') initSpeakingStudio();
-            if (mode === 'practice') initPracticeMode();
-            if (mode === 'cheatsheet') renderCheatSheet();
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            if (typeof bossTimerInterval !== 'undefined') clearInterval(bossTimerInterval);
+            window.scrollTo({ top: 0, behavior: 'auto' });
+
+            try {
+                if (mode === 'flashcard') renderFlashcard();
+                else if (mode === 'xray') renderXrayCase();
+                else if (mode === 'speaking') initSpeakingStudio();
+                else if (mode === 'practice') initPracticeMode();
+                else if (mode === 'cheatsheet') renderCheatSheet();
+            } catch (err) { console.error('switchMode', mode, err); }
         }
 
         function setStudyScope(scope) {
@@ -2086,6 +2081,8 @@
             isCardFlipped = false;
             renderFlashcard();
             if (currentMode === 'cheatsheet') renderCheatSheet();
+            else if (currentMode === 'xray') { currentXrayIndex = 0; renderXrayCase(); }
+            else if (currentMode === 'practice') initPracticeMode();
         }
 
         // =====================================================================
@@ -2227,11 +2224,19 @@
         // =====================================================================
         // MODE 2: SOI X-QUANG TỪ LOẠI & THÌ Y KHOA
         // =====================================================================
+        function getXrayPool() {
+            if (['all', 'weak', 'custom'].includes(currentUnitFilter)) return XRAY_CASES;
+            const list = XRAY_CASES.filter(c => c.unit === currentUnitFilter);
+            return list.length > 0 ? list : XRAY_CASES;
+        }
+
         function renderXrayCase() {
-            const c = XRAY_CASES[currentXrayIndex];
+            const pool = getXrayPool();
+            if (currentXrayIndex >= pool.length) currentXrayIndex = 0;
+            const c = pool[currentXrayIndex];
             if (!c) return;
             xraySelectedAnswer = null;
-            document.getElementById('xray-counter').textContent = `Ca ${currentXrayIndex + 1} / ${XRAY_CASES.length} · ${c.u}`;
+            document.getElementById('xray-counter').textContent = `Ca ${currentXrayIndex + 1} / ${pool.length} · ${c.u}`;
 
             const box = document.getElementById('xray-sentence-box');
             box.innerHTML = c.p.map((part, idx) => {
@@ -2257,7 +2262,7 @@
         }
 
         function inspectXraySignal(partIdx) {
-            const c = XRAY_CASES[currentXrayIndex];
+            const c = getXrayPool()[currentXrayIndex];
             const part = c.p[partIdx];
             if (!part) return;
             document.getElementById('xray-analysis').innerHTML = `
@@ -2269,7 +2274,7 @@
         }
 
         function checkXrayBlank(chosen, correct) {
-            const c = XRAY_CASES[currentXrayIndex];
+            const c = getXrayPool()[currentXrayIndex];
             const isRight = chosen === correct;
             const slot = document.getElementById('xray-blank-slot');
             if (isRight) {
@@ -2301,7 +2306,8 @@
         }
 
         function nextXray(delta) {
-            currentXrayIndex = (currentXrayIndex + delta + XRAY_CASES.length) % XRAY_CASES.length;
+            const n = getXrayPool().length;
+            currentXrayIndex = (currentXrayIndex + delta + n) % n;
             renderXrayCase();
         }
 
@@ -2551,12 +2557,14 @@
             rec.start();
         }
 
+        const DEFAULT_GEMINI_KEY = 'AQ.Ab8RN6LOLqsM9tun8GLjr64S1PfjYH1OjsQMwXe9bUJRBgfwWA';
+
         function getActiveGeminiKey() {
             try {
                 const local = localStorage.getItem('avcn_medical_er_gemini_key') || '';
                 if (local.trim()) return local.trim();
             } catch (e) {}
-            return (window.__groupSharedGeminiKey || '').trim();
+            return (window.__groupSharedGeminiKey || DEFAULT_GEMINI_KEY || '').trim();
         }
 
         window.updateAiModeBadge = function() {
@@ -2592,7 +2600,7 @@ Hãy nhận xét ngắn gọn bằng tiếng Việt (tối đa 4 dòng):
 
                     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
                         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
                     });
                     const data = await res.json();
@@ -2737,7 +2745,7 @@ Hãy nhận xét ngắn gọn bằng tiếng Việt (tối đa 4 dòng):
         function speakWord(text) { speakText(text); }
         function triggerConfetti() { if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 } }); }
         function recordWeakWord(id) {
-            if (!id || String(id).startsWith('gq_')) return;
+            if (!id || String(id).startsWith('gq_') || String(id).startsWith('cl_')) return;
             if (!appState.weakIds.includes(id)) { appState.weakIds.push(id); saveAppState(); }
         }
         function clearWeakWord(id) {
@@ -2764,72 +2772,144 @@ Hãy nhận xét ngắn gọn bằng tiếng Việt (tối đa 4 dòng):
             return list.length > 0 ? list : [...GRAMMAR_QUIZ_ITEMS];
         }
         function getActiveClinicalPool() {
-            if (!isTopicFiltered()) return CLINICAL_CASES;
-            const list = CLINICAL_CASES.filter(c => c.unit === currentUnitFilter);
-            return list.length > 0 ? list : CLINICAL_CASES;
+            if (!isTopicFiltered()) return CLINICAL_QUIZ;
+            const list = CLINICAL_QUIZ.filter(c => c.unit === currentUnitFilter);
+            return list.length > 0 ? list : CLINICAL_QUIZ;
         }
 
-        function initPracticeMode() { switchPracticeSubMode('quiz'); }
+        function initPracticeMode() { switchPracticeSubMode(window.__practiceSub || 'quiz'); }
 
-        function renderClinicalCase() {
-            clinAnswered = false;
-            const pool = getActiveClinicalPool();
-            if (currentClinIndex >= pool.length) currentClinIndex = 0;
-            const c = pool[currentClinIndex % pool.length];
-            document.getElementById('clin-idx').textContent = (currentClinIndex % pool.length) + 1;
-            document.getElementById('clin-total').textContent = pool.length;
-            document.getElementById('clin-avatar').textContent = c.avatar;
-            document.getElementById('clin-patient-name').textContent = `Bệnh nhân: ${c.patient}`;
-            document.getElementById('clin-unit-tag').textContent = c.unitName;
-            document.getElementById('clin-vitals').textContent = c.vitals;
-            document.getElementById('clin-scenario').textContent = c.scenario;
-            document.getElementById('clin-question').textContent = c.question;
-            document.getElementById('clin-feedback').classList.add('hidden');
-
-            const optBox = document.getElementById('clin-options');
-            optBox.innerHTML = c.options.map((opt, idx) => `
-                <button type="button" onclick="handleClinicalAnswer(${idx}, this)" class="clin-opt-btn text-left p-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 hover:border-sky-400 font-bold text-xs sm:text-sm transition shadow-sm">
-                    ${String.fromCharCode(65 + idx)}. ${opt}
-                </button>`).join('');
+        // ---------------- KHOA CẤP CỨU (CA LÂM SÀNG GẤP RÚT) ----------------
+        let erQueue = [], erIdx = 0, erSaved = 0, erLost = 0, erStreak = 0, erAnswered = false, erTimerId = null, erCur = null;
+        const ER_SHIFT_SIZE = 10, ER_SECONDS = 15;
+        const ER_TRIAGE = [
+            { t: 'ESI 1 · HỒI SỨC', c: 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-red-600 text-white' },
+            { t: 'ESI 2 · KHẨN CẤP', c: 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-orange-500 text-white' },
+            { t: 'ESI 3 · CẦN SỚM', c: 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-500 text-slate-900' }
+        ];
+        function erShow(which) {
+            ['er-lobby', 'er-game', 'er-summary'].forEach(id => document.getElementById(id).classList.toggle('hidden', id !== which));
         }
+        function erTickClock() {
+            const el = document.getElementById('er-clock');
+            if (el) el.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        }
+        function erLobby() { clearInterval(erTimerId); erTickClock(); erShow('er-lobby'); }
+        function erStartShift() {
+            const pool = [...getActiveClinicalPool()].sort(() => Math.random() - 0.5);
+            erQueue = pool.slice(0, ER_SHIFT_SIZE);
+            erIdx = 0; erSaved = 0; erLost = 0; erStreak = 0;
+            erShow('er-game');
+            renderErCase();
+        }
+        function erSetMonitor(ok, flat) {
+            const ecg = document.getElementById('er-ecg'), st = document.getElementById('er-status');
+            ecg.setAttribute('stroke', ok ? '#34d399' : '#f87171');
+            if (flat) { ecg.setAttribute('d', 'M0 30 H300'); }
+            else { ecg.setAttribute('d', 'M0 30 H40 L48 30 L54 8 L60 52 L66 30 H110 L118 30 L124 8 L130 52 L136 30 H180 L188 30 L194 8 L200 52 L206 30 H250 L258 30 L264 8 L270 52 L276 30 H300'); }
+            return st;
+        }
+        function renderErCase() {
+            erAnswered = false;
+            erCur = erQueue[erIdx];
+            const n = parseInt(String(erCur.id).replace('cl_', ''), 10) || (erIdx + 1);
+            const tri = ER_TRIAGE[erIdx % 3];
+            const hr = 88 + (n * 19) % 52, sys = 82 + (n * 11) % 48, dia = 48 + (n * 7) % 30, spo2 = 88 + (n * 5) % 9, rr = 18 + (n * 3) % 14;
+            erTickClock();
+            document.getElementById('er-bed').textContent = `${erIdx + 1}/${erQueue.length}`;
+            document.getElementById('er-saved').textContent = erSaved;
+            document.getElementById('er-lost').textContent = erLost;
+            document.getElementById('er-streak').textContent = `${erStreak} 🔥`;
+            const triEl = document.getElementById('er-triage'); triEl.textContent = tri.t; triEl.className = tri.c;
+            document.getElementById('er-unit').textContent = `BED ${erIdx + 1} · ${erCur.unitName}`;
+            document.getElementById('er-hr').textContent = hr;
+            document.getElementById('er-bp').textContent = `${sys}/${dia}`;
+            document.getElementById('er-spo2').textContent = `${spo2}%`;
+            document.getElementById('er-rr').textContent = rr;
+            const st = erSetMonitor(true, false);
+            st.className = 'text-red-400'; st.textContent = '● CRITICAL — CẦN XỬ TRÍ NGAY';
+            document.getElementById('er-sentence').innerHTML = erCur.quizPrompt.replace('____', '<span id="er-blank" class="inline-block min-w-[5.5rem] text-center border-b-2 border-red-400 text-red-300 px-1">?????</span>');
+            document.getElementById('er-feedback').classList.add('hidden');
 
-        function handleClinicalAnswer(idx, btn) {
-            if (clinAnswered) return;
-            clinAnswered = true;
-            const pool = getActiveClinicalPool();
-            const c = pool[currentClinIndex % pool.length];
-            const isCorrect = idx === c.answer;
-            document.querySelectorAll('.clin-opt-btn').forEach((b, i) => {
-                b.disabled = true;
-                if (i === c.answer) b.className = 'clin-opt-btn text-left p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/20 border-2 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-extrabold text-xs sm:text-sm';
-                else if (i === idx && !isCorrect) b.className = 'clin-opt-btn text-left p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-500/20 border-2 border-rose-500 text-rose-900 dark:text-rose-200 font-bold text-xs sm:text-sm animate-shake';
-                else b.classList.add('opacity-50');
+            const letters = ['A', 'B', 'C', 'D'];
+            const opts = [erCur.word, ...erCur.distractors].sort(() => Math.random() - 0.5);
+            const box = document.getElementById('er-options'); box.innerHTML = '';
+            opts.forEach((o, i) => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.dataset.word = o;
+                b.className = 'er-opt text-left p-3.5 rounded-2xl bg-slate-900 border-2 border-slate-700 hover:border-red-400 transition flex items-center gap-3 text-slate-100';
+                b.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-800 text-xs font-black flex items-center justify-center shrink-0">${letters[i]}</span><span class="font-bold text-sm">${o}</span>`;
+                b.onclick = () => erAnswer(o);
+                box.appendChild(b);
             });
-            const fb = document.getElementById('clin-feedback');
-            const fbIcon = document.getElementById('clin-fb-icon');
-            const fbTitle = document.getElementById('clin-fb-title');
-            if (isCorrect) {
-                playSound('correct');
-                addXP(20);
-                fb.className = 'rounded-2xl p-4 sm:p-5 border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-100 animate-pop mb-4';
-                fbIcon.className = 'w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center shrink-0 text-white font-bold';
-                fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
-                fbTitle.textContent = 'Xử trí lâm sàng chính xác (+20 XP)!';
+
+            clearInterval(erTimerId);
+            let left = ER_SECONDS;
+            const bar = document.getElementById('er-timer-bar'), txt = document.getElementById('er-timer-text');
+            bar.style.width = '100%'; txt.textContent = ER_SECONDS + 's';
+            erTimerId = setInterval(() => {
+                if (document.getElementById('view-practice').classList.contains('hidden')) { clearInterval(erTimerId); return; }
+                left--; bar.style.width = Math.max(0, left / ER_SECONDS * 100) + '%'; txt.textContent = Math.max(0, left) + 's';
+                if (left <= 0) erAnswer(null);
+            }, 1000);
+        }
+        function erAnswer(word) {
+            if (erAnswered) return;
+            erAnswered = true; clearInterval(erTimerId);
+            const ok = word === erCur.word;
+            document.querySelectorAll('.er-opt').forEach(b => {
+                b.disabled = true;
+                if (b.dataset.word === erCur.word) b.className = 'er-opt text-left p-3.5 rounded-2xl bg-emerald-950 border-2 border-emerald-500 text-emerald-100 flex items-center gap-3';
+                else if (b.dataset.word === word) b.className = 'er-opt text-left p-3.5 rounded-2xl bg-red-950 border-2 border-red-500 text-red-100 flex items-center gap-3 animate-shake';
+                else b.classList.add('opacity-40');
+            });
+            const blank = document.getElementById('er-blank');
+            blank.textContent = erCur.word;
+            blank.className = 'inline-block text-center border-b-2 px-1 ' + (ok ? 'border-emerald-400 text-emerald-300' : 'border-red-400 text-red-300');
+            const fb = document.getElementById('er-feedback'), title = document.getElementById('er-fb-title'), st = document.getElementById('er-status');
+            if (ok) {
+                erSaved++; erStreak++;
+                playSound('correct'); addXP(10); speakWord(erCur.speak || erCur.word);
+                erSetMonitor(true, false);
+                st.className = 'text-emerald-400'; st.textContent = '● STABLE — ĐÃ ỔN ĐỊNH';
+                fb.className = 'rounded-2xl p-4 border border-emerald-700 bg-emerald-950/70 text-emerald-100 animate-pop';
+                title.textContent = `✔ PATIENT STABILIZED (+10 XP) · Chuỗi ${erStreak}`;
             } else {
-                playSound('wrong');
-                fb.className = 'rounded-2xl p-4 sm:p-5 border border-rose-300 bg-rose-50 dark:bg-rose-950/60 text-rose-950 dark:text-rose-100 animate-pop mb-4';
-                fbIcon.className = 'w-9 h-9 rounded-full bg-rose-500 flex items-center justify-center shrink-0 text-white font-bold';
-                fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-                fbTitle.textContent = 'Chưa chính xác! Xem giải thích y khoa:';
+                erLost++; erStreak = 0; playSound('wrong');
+                erSetMonitor(false, word === null);
+                st.className = 'text-red-400'; st.textContent = word === null ? '● HẾT GIỜ — BỆNH NHÂN SUY SỤP' : '● DETERIORATING — XỬ TRÍ SAI';
+                fb.className = 'rounded-2xl p-4 border border-red-700 bg-red-950/70 text-red-100 animate-pop';
+                title.textContent = word === null ? `✖ TIME'S UP — Đáp án: ${erCur.word}` : `✖ PATIENT DETERIORATED — Đáp án: ${erCur.word}`;
             }
-            document.getElementById('clin-fb-explain').textContent = c.explain;
+            document.getElementById('er-fb-body').textContent = erCur.meaning;
+            document.getElementById('er-fb-tip').textContent = erCur.tip;
+            document.getElementById('er-next-btn').innerHTML = erIdx + 1 >= erQueue.length ? 'Kết thúc ca trực <i class="fa-solid fa-flag-checkered ml-1"></i>' : 'Bệnh nhân tiếp theo <i class="fa-solid fa-arrow-right ml-1"></i>';
+            document.getElementById('er-saved').textContent = erSaved;
+            document.getElementById('er-lost').textContent = erLost;
+            document.getElementById('er-streak').textContent = `${erStreak} 🔥`;
             fb.classList.remove('hidden');
         }
-
-        function nextClinicalCase() {
-            const pool = getActiveClinicalPool();
-            currentClinIndex = (currentClinIndex + 1) % pool.length;
-            renderClinicalCase();
+        function erNext() {
+            erIdx++;
+            if (erIdx >= erQueue.length) { erFinish(); return; }
+            renderErCase();
+        }
+        function erFinish() {
+            clearInterval(erTimerId);
+            const total = erQueue.length, pct = Math.round(erSaved / total * 100);
+            const rank = pct >= 90 ? ['🏆', 'Bác sĩ cấp cứu xuất sắc'] : pct >= 70 ? ['🩺', 'Bác sĩ trực vững tay'] : pct >= 50 ? ['📋', 'Bác sĩ nội trú — cần luyện thêm'] : ['📚', 'Cần ôn lại từ vựng rồi quay lại ca trực'];
+            if (pct >= 70) { playSound('win'); triggerConfetti(); }
+            document.getElementById('er-summary').innerHTML = `
+                <div class="text-5xl">${rank[0]}</div>
+                <h3 class="text-xl font-black">HẾT CA TRỰC</h3>
+                <p class="text-sm text-slate-300">${rank[1]}</p>
+                <div class="grid grid-cols-3 gap-2 max-w-sm mx-auto text-center">
+                    <div class="rounded-xl bg-slate-900 border border-emerald-900 py-2.5"><p class="text-[10px] text-emerald-400 font-bold">CỨU SỐNG</p><p class="font-black text-xl text-emerald-400">${erSaved}</p></div>
+                    <div class="rounded-xl bg-slate-900 border border-red-900 py-2.5"><p class="text-[10px] text-red-400 font-bold">BIẾN CHỨNG</p><p class="font-black text-xl text-red-400">${erLost}</p></div>
+                    <div class="rounded-xl bg-slate-900 border border-slate-700 py-2.5"><p class="text-[10px] text-slate-400 font-bold">TỶ LỆ</p><p class="font-black text-xl">${pct}%</p></div>
+                </div>
+                <button onclick="erStartShift()" class="px-6 py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-sm shadow-lg transition"><i class="fa-solid fa-rotate-right mr-1.5"></i>Nhận ca trực mới</button>`;
+            erShow('er-summary');
         }
 
         function resetBossLobby() {
@@ -2960,10 +3040,13 @@ Hãy nhận xét ngắn gọn bằng tiếng Việt (tối đa 4 dòng):
         }
 
         function switchPracticeSubMode(sub) {
+            window.__practiceSub = sub;
             clearInterval(bossTimerInterval);
+            clearInterval(window.__quizTimer);
+            clearInterval(erTimerId);
             const activeStyles = {
                 quiz: 'px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-sm transition',
-                clinical: 'px-4 py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white shadow-sm transition',
+                clinical: 'px-4 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white shadow-sm transition',
                 boss: 'px-4 py-2 rounded-xl text-xs font-extrabold bg-purple-600 text-white shadow-sm transition'
             };
             const inactiveStyle = 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
@@ -2976,7 +3059,7 @@ Hãy nhận xét ngắn gọn bằng tiếng Việt (tối đa 4 dòng):
             });
 
             if (sub === 'quiz') generateQuizQuestion();
-            else if (sub === 'clinical') renderClinicalCase();
+            else if (sub === 'clinical') erLobby();
             else if (sub === 'boss') resetBossLobby();
         }
         function setQuizSource(src) {
@@ -3005,6 +3088,18 @@ Hãy nhận xét ngắn gọn bằng tiếng Việt (tối đa 4 dòng):
                 options = [currentQuizItem, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5);
             }
 
+            clearInterval(window.__quizTimer);
+            const tWrap = document.getElementById('quiz-timer-wrap');
+            if (currentQuizItem.clinical) {
+                const total = 15; let left = total;
+                const bar = document.getElementById('quiz-timer-bar'), txt = document.getElementById('quiz-timer-text');
+                tWrap.classList.remove('hidden'); bar.style.width = '100%'; txt.textContent = total + 's';
+                window.__quizTimer = setInterval(() => {
+                    if (document.getElementById('view-practice').classList.contains('hidden')) { clearInterval(window.__quizTimer); return; }
+                    left--; bar.style.width = Math.max(0, (left / total) * 100) + '%'; txt.textContent = Math.max(0, left) + 's';
+                    if (left <= 0) { clearInterval(window.__quizTimer); handleQuizAnswer({ id: '__timeout' }, null); }
+                }, 1000);
+            } else tWrap.classList.add('hidden');
             document.getElementById('quiz-q-type').textContent = currentQuizItem.quizType;
             document.getElementById('quiz-unit-tag').textContent = currentQuizItem.unitName;
             document.getElementById('quiz-question-text').textContent = currentQuizItem.quizPrompt;
@@ -3020,7 +3115,7 @@ Hãy nhận xét ngắn gọn bằng tiếng Việt (tối đa 4 dòng):
             });
         }
         function handleQuizAnswer(selectedOpt, btnElement) {
-            if (quizAnswered) return; quizAnswered = true; quizTotalAnswered++;
+            if (quizAnswered) return; quizAnswered = true; quizTotalAnswered++; clearInterval(window.__quizTimer);
             const isCorrect = selectedOpt.id === currentQuizItem.id;
             document.querySelectorAll('.quiz-opt-btn').forEach(b => {
                 b.disabled = true; const badgeSpan = b.querySelector('span:first-child');
@@ -3035,7 +3130,7 @@ Hãy nhận xét ngắn gọn bằng tiếng Việt (tối đa 4 dòng):
             const fbBox = document.getElementById('quiz-feedback'), fbIcon = document.getElementById('quiz-fb-icon'), fbTitle = document.getElementById('quiz-fb-title');
             if (isCorrect) {
                 quizScore += 10 + (quizStreak * 2); quizStreak++; quizCorrectAnswered++;
-                playSound('correct'); speakWord(currentQuizItem.word); clearWeakWord(currentQuizItem.id); addXP(10);
+                playSound('correct'); speakWord(currentQuizItem.speak || currentQuizItem.word); clearWeakWord(currentQuizItem.id); addXP(10);
                 if (quizStreak % 5 === 0) triggerConfetti();
                 fbBox.className = 'rounded-2xl p-4 border border-emerald-200 bg-emerald-50/90 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-100 animate-pop';
                 fbIcon.className = 'w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center shrink-0 text-white font-bold'; fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
@@ -3046,7 +3141,8 @@ Hãy nhận xét ngắn gọn bằng tiếng Việt (tối đa 4 dòng):
                 fbIcon.className = 'w-8 h-8 rounded-full bg-rose-500 flex items-center justify-center shrink-0 text-white font-bold'; fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
                 fbTitle.textContent = `Chưa chính xác! Đáp án: ${currentQuizItem.word}`;
             }
-            document.getElementById('quiz-fb-meaning').textContent = `${currentQuizItem.word} = ${currentQuizItem.meaning}`;
+            const fbM = document.getElementById('quiz-fb-meaning'); fbM.style.whiteSpace = 'pre-line';
+            fbM.textContent = currentQuizItem.clinical ? currentQuizItem.meaning : `${currentQuizItem.word} = ${currentQuizItem.meaning}`;
             document.getElementById('quiz-fb-tip').textContent = currentQuizItem.tip; fbBox.classList.remove('hidden');
             document.getElementById('quiz-score').textContent = quizScore; document.getElementById('quiz-streak').textContent = `${quizStreak} 🔥`;
             document.getElementById('quiz-accuracy').textContent = `${Math.round((quizCorrectAnswered / quizTotalAnswered) * 100)}%`;
