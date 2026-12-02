@@ -1831,6 +1831,7 @@
         let isSpkBlindMode = true;
         let spkLineInputs = {};
         let spkAiFeedbacks = {};
+        let spkFollow = null;
         let spkRecordingLine = null;
 
         let currentERBankFilter = 'ALL';
@@ -2407,6 +2408,7 @@
             currentSpkId = target.id;
             spkLineInputs = {};
             spkAiFeedbacks = {};
+            spkFollow = null;
             renderSpeakingSelectors();
             renderActiveSpeakingCard();
         }
@@ -2518,7 +2520,7 @@
                         ${fb ? `<div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1 animate-pop">${fb}</div>` : ''}
                     </div>
                 `;
-            }).join('');
+            }).join('') + renderSpkFollowupHtml(sc);
         }
 
         function appendSpkChip(idx, chip) {
@@ -2557,18 +2559,24 @@
             rec.start();
         }
 
-        const DEFAULT_GEMINI_KEY = 'AQ.Ab8RN6LOLqsM9tun8GLjr64S1PfjYH1OjsQMwXe9bUJRBgfwWA';
-        const AI_RULES = `Bạn là giảng viên tiếng Anh Y khoa đang đánh giá bài Speaking của sinh viên Y1.
-Nguyên tắc chấm:
-1. Công tâm: điểm phải khớp với nhận xét, không khen chung chung, không bắt lỗi không có thật.
-2. Ghi nhận trước: nêu 1-2 từ/cụm từ y khoa sinh viên dùng ĐÚNG hoặc đã cố gắng dùng, trích nguyên văn.
-3. Lỗi dùng từ: ghi theo mẫu [từ sinh viên dùng] → [cách dùng đúng] + lý do ngắn.
-4. Không trừ điểm lỗi chính tả, dấu câu (đây là bài nói).
-5. Câu trả lời quá ngắn hoặc lạc đề: nói thẳng và hướng dẫn nói lại.
-6. Bài tốt thì nói bài tốt, đừng cố tìm lỗi.
-7. Kết thúc bằng 1 câu nâng cấp tự nhiên như bác sĩ bản xứ.
-Thang điểm /10: đúng yêu cầu 3, thuật ngữ y khoa 3, ngữ pháp và độ tự nhiên 2, mức đầy đủ 2.
-Nhận xét bằng tiếng Việt, tối đa 5 dòng.`;
+        const AI_RULES = `Bạn là giảng viên tiếng Anh Y khoa đang chấm bài Speaking (VĂN NÓI) của sinh viên Y1. Chấm công tâm như một buổi vấn đáp thật.
+NGUYÊN TẮC:
+1. Đánh giá như LỜI NÓI, không phải bài viết: bỏ qua chính tả, viết hoa, dấu câu và lỗi do nhận dạng giọng nói. Chấp nhận câu rút gọn, ngắt nghỉ tự nhiên.
+2. Tiêu chí: truyền đạt đúng ý (3đ), dùng thuật ngữ y khoa đúng ngữ cảnh (3đ), độ trôi chảy và tự nhiên của cách nói (2đ), lịch sự đúng vai bác sĩ - bệnh nhân (2đ).
+3. Công tâm: điểm phải khớp với nhận xét. Không khen chung chung, không bắt lỗi không có thật. Bài tốt thì nói bài tốt.
+4. Ghi nhận nỗ lực trước: trích nguyên văn 1-2 từ/cụm từ y khoa sinh viên dùng đúng hoặc đã cố gắng dùng.
+5. Lỗi dùng từ: ghi theo mẫu [từ sinh viên nói] → [cách dùng đúng] — lý do ngắn (sai nghĩa, sai từ loại, sai ngữ cảnh y khoa, sai cụm từ đi kèm).
+6. Câu quá ngắn hoặc lạc đề: nói thẳng và hướng dẫn cách nói lại.
+7. Không đưa lời khuyên chẩn đoán hay điều trị thật.
+ĐỊNH DẠNG (tiếng Việt, tối đa 6 dòng, giữ nguyên các biểu tượng):
+⭐ Điểm: x/10
+✅ Điểm tốt: ...
+⚠️ Cần sửa: ... (hoặc "Không có lỗi đáng kể.")
+💬 Nâng cấp: một câu tiếng Anh tự nhiên như bác sĩ bản xứ.`;
+        const AI_QGEN_RULES = 'Bạn là giảng viên tiếng Anh Y khoa. Tuân thủ đúng định dạng đầu ra được yêu cầu, không thêm lời dẫn.';
+
+        const DEFAULT_GEMINI_KEY = '';
+
         function getActiveGeminiKey() {
             try {
                 const local = localStorage.getItem('avcn_medical_er_gemini_key') || '';
@@ -2592,53 +2600,263 @@ Nhận xét bằng tiếng Việt, tối đa 5 dòng.`;
                 showToast('Hãy nhập hoặc nói câu trả lời của bạn trước khi chấm điểm!', 'fa-pen');
                 return;
             }
-
+            spkLineInputs[idx] = userText;
             spkAiFeedbacks[idx] = '<span class="text-indigo-600 font-bold">⏳ Đang phân tích câu nói lâm sàng...</span>';
             renderActiveSpeakingCard();
 
-            const apiKey = getActiveGeminiKey();
-            if (apiKey) {
-                try {
-                    const prompt = `Bạn là giảng viên tiếng Anh Y khoa đang chấm thi Speaking cho sinh viên Y1.
-Bối cảnh: ${sc.title} (${sc.place}).
+            const prompt = `Bối cảnh: ${sc.title} (${sc.place}).
 Nhiệm vụ lượt nói: ${line.task}
 Câu mẫu chuẩn: "${line.en}"
-Câu sinh viên trả lời: "${userText}"
-Hãy nhận xét ngắn gọn bằng tiếng Việt (tối đa 4 dòng):
-1. Chấm điểm trên thang 10 và nhận xét độ tự nhiên, đúng thuật ngữ y khoa.
-2. Sửa lỗi ngữ pháp/từ vựng (nếu có) và gợi ý 1 câu nâng cấp tự nhiên như bác sĩ bản xứ.`;
-
-                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-                        body: JSON.stringify({   systemInstruction: { parts: [{ text: AI_RULES }] },   contents: [{ parts: [{ text: prompt }] }],   generationConfig: { temperature: 0.2 } })
-                    });
-                    const data = await res.json();
-                    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (reply) {
-                        spkAiFeedbacks[idx] = `<div class="font-extrabold text-indigo-700 dark:text-indigo-300">✨ Nhận xét từ Giảng viên Gemini AI:</div><div class="whitespace-pre-line text-slate-700 dark:text-slate-200 mt-1">${reply.replace(/</g, '&lt;')}</div>`;
-                        playFeedbackTone(true);
-                        addXP(15);
-                        renderActiveSpeakingCard();
-                        return;
-                    }
-                } catch (e) {}
-            }
-
-            // Fallback Smart Keyword & Fluency Evaluator
-            const lower = userText.toLowerCase();
-            const matchedKws = (line.kw || []).filter(k => lower.includes(k.toLowerCase().split(' ')[0]));
-            const ratio = line.kw?.length ? Math.round((matchedKws.length / line.kw.length) * 100) : 80;
-            const score = Math.min(10, Math.max(5, Math.round(ratio / 10) + (userText.split(' ').length >= 5 ? 2 : 0)));
-
-            spkAiFeedbacks[idx] = `
-                <div class="font-extrabold text-teal-700 dark:text-teal-300">⚡ Chấm điểm nhanh: ${score}/10 điểm (+10 XP)</div>
-                <div class="text-slate-700 dark:text-slate-200">• Từ khóa trúng ý: <b>${matchedKws.length ? matchedKws.join(', ') : 'Chưa dùng từ khóa chính'}</b></div>
-                <div class="text-slate-600 dark:text-slate-300">• Câu mẫu tham khảo: <i>"${line.en}"</i></div>
-            `;
-            playFeedbackTone(true);
-            addXP(10);
+Câu sinh viên nói (có thể là văn bản từ nhận dạng giọng nói): "${userText}"
+Hãy chấm theo đúng quy tắc và định dạng đã cho.`;
+            const r = await gradeAiFirst(prompt, () => spkScriptGrade({ text: userText, refEn: line.en, kws: line.kw || [], mode: 'line' }));
+            if (currentSpkId !== sc.id) return;
+            spkAiFeedbacks[idx] = spkFormatGrade(r, `evaluateSpeakingLine(${idx})`);
+            spkAward(r);
             renderActiveSpeakingCard();
+        }
+
+        // ---------------- CÂU HỎI MỞ RỘNG DO AI ĐẶT SAU MỖI BÀI NÓI ----------------
+        async function spkGeminiText(prompt, system = AI_RULES, temp = 0.2) {
+            window.__lastGeminiError = '';
+            const apiKey = getActiveGeminiKey();
+            if (!apiKey) { window.__lastGeminiError = 'Chưa nhập Gemini API key (bấm nút 🔑 để nhập)'; return null; }
+            if (navigator.onLine === false) return null;
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 12000);
+            try {
+                const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+                    method: 'POST',
+                    signal: ctrl.signal,
+                    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                    body: JSON.stringify({
+                        systemInstruction: { parts: [{ text: system }] },
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { temperature: temp }
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    const msg = data.error?.message || `HTTP ${res.status}`;
+                    console.error('Gemini API Error:', msg);
+                    window.__lastGeminiError = apiKey.startsWith('AIza') ? msg : `${msg} — key không có dạng AIza..., hãy tạo key ở Google AI Studio`;
+                    return null;
+                }
+                return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+            } catch (e) {
+                console.error('Fetch Gemini failed:', e);
+                window.__lastGeminiError = e.name === 'AbortError' ? 'AI phản hồi quá 12 giây' : 'Không kết nối được tới Gemini';
+                return null;
+            } finally { clearTimeout(timer); }
+        }
+
+        // ---------- CHẤM DỰ PHÒNG (SCRIPT) — KHẮT KHE HƠN AI, DÙNG KHI MẤT MẠNG / AI LỖI ----------
+        const SPK_STOP = new Set(['the','a','an','is','are','am','to','of','and','in','on','for','with','you','your','i','it','that','this','do','does','can','will','be','have','has','we','my','me','please','so','at','as','or','if','but','there','here','what','how','when','would','could','should','let','us']);
+        const SPK_VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+        function spkTokens(t) { return String(t).toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter(Boolean); }
+        function spkStem(w) { return w.replace(/'/g, '').slice(0, 5); }
+        function spkKwHit(kw, stems) {
+            const words = String(kw).toLowerCase().split(/\s+/).map(w => w.replace(/[^a-z']/g, '')).filter(Boolean);
+            const content = words.filter(w => !SPK_STOP.has(w));
+            const need = content.length ? content : words;
+            return need.length > 0 && need.every(w => stems.has(spkStem(w)));
+        }
+        function spkLcsRatio(userToks, refToks) {
+            if (!refToks.length) return 0;
+            const a = userToks.map(spkStem), b = refToks.map(spkStem);
+            const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+            for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+                dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+            return dp[a.length][b.length] / b.length;
+        }
+        function spkScriptGrade({ text, refEn = '', kws = [], mode = 'line' }) {
+            const toks = spkTokens(text), words = toks.length;
+            const stems = new Set(toks.map(spkStem));
+            const matched = kws.filter(k => spkKwHit(k, stems));
+            const missing = kws.filter(k => !spkKwHit(k, stems));
+            const refContent = spkTokens(refEn).filter(w => !SPK_STOP.has(w));
+            const overlap = refContent.length ? refContent.filter(w => stems.has(spkStem(w))).length / refContent.length : 0;
+            let pct, minWords, lcs = 1;
+            if (mode === 'line') {
+                const refLen = Math.max(4, Math.round(spkTokens(refEn).length * 0.8));
+                minWords = 4;
+                const kwScore = kws.length ? matched.length / kws.length : 0.5;
+                lcs = spkLcsRatio(toks, spkTokens(refEn));
+                pct = 0.3 * kwScore + 0.25 * overlap + 0.25 * lcs + 0.2 * Math.min(1, words / refLen);
+            } else {
+                minWords = 5;
+                const kwScore = kws.length ? Math.min(1, matched.length / 1) : 0.5;
+                pct = 0.4 * kwScore + 0.35 * Math.min(1, words / 10) + 0.25 * Math.min(1, overlap * 2);
+            }
+            const issues = [];
+            let penalty = 0;
+            for (let i = 1; i < toks.length; i++) if (toks[i] === toks[i - 1]) penalty += 0.5;
+            const fillers = (String(text).toLowerCase().match(/\b(um+|uh+|er+|erm|hmm+)\b/g) || []).length;
+            penalty += fillers * 0.4;
+            if (fillers) issues.push(`Còn ${fillers} tiếng ngập ngừng (um/uh) — nói liền mạch hơn.`);
+            if (penalty - fillers * 0.4 > 0) issues.push('Có từ bị lặp liền nhau — nói trôi chảy hơn.');
+            let score = Math.round(Math.pow(Math.max(0, pct), 1.25) * 10 - Math.min(2, penalty));
+            if (words < minWords) { score = Math.min(score, 3); issues.push(`Câu quá ngắn (${words} từ) — cần nói thành câu đầy đủ, ít nhất ${minWords + 2} từ.`); }
+            if (SPK_VI.test(text)) { score = Math.min(score, 3); issues.push('Có chữ tiếng Việt trong câu trả lời — hãy nói hoàn toàn bằng tiếng Anh.'); }
+            if (kws.length && !matched.length) { score = Math.min(score, 4); issues.push('Chưa dùng từ khóa y khoa nào của bài.'); }
+            else if (mode === 'line' && overlap < 0.25) { score = Math.min(score, 5); issues.push('Ý nói còn lệch xa so với câu mẫu.'); }
+            if (mode === 'line' && lcs < 0.6 && score > 7) { score = 7; issues.push('Câu còn thiếu từ nối/cấu trúc so với câu mẫu — chưa đủ trôi chảy để đạt điểm cao.'); }
+            score = Math.max(words ? 1 : 0, Math.min(10, score));
+            return { score, matched, missing, issues, refEn };
+        }
+
+        // ---------- THỨ TỰ CHẤM: AI TRƯỚC → SCRIPT SAU ----------
+        async function gradeAiFirst(prompt, scriptFn) {
+            const offline = navigator.onLine === false;
+            if (!offline) {
+                for (let i = 0; i < 2; i++) {
+                    const text = await spkGeminiText(prompt);
+                    if (text) return { by: 'ai', text };
+                }
+            }
+            return { by: 'script', offline, ...scriptFn() };
+        }
+        function spkFormatGrade(r, retryCall) {
+            if (r.by === 'ai') {
+                const m = r.text.match(/(\d{1,2}(?:[.,]\d)?)\s*\/\s*10/);
+                r.score = m ? parseFloat(m[1].replace(',', '.')) : null;
+                return `<div class="font-extrabold text-indigo-700 dark:text-indigo-300">✨ Chấm bởi Gemini AI (theo góc nhìn văn nói)</div><div class="whitespace-pre-line text-slate-700 dark:text-slate-200 mt-1">${r.text.replace(/</g, '&lt;')}</div>`;
+            }
+            const why = r.offline ? 'Không có kết nối internet' : `AI chưa phản hồi${window.__lastGeminiError ? ' (' + String(window.__lastGeminiError).replace(/</g, '&lt;') + ')' : ''}`;
+            return `
+                <div class="font-extrabold text-amber-700 dark:text-amber-300">⚡ Chấm dự phòng (khắt khe): ${r.score}/10</div>
+                <div class="text-[11px] text-slate-500">${why} — script chấm khắt khe hơn AI và chỉ kiểm tra từ khóa, độ dài, độ sát câu mẫu.</div>
+                <div class="text-slate-700 dark:text-slate-200">• Từ khóa đã dùng: <b>${r.matched.length ? r.matched.join(', ') : 'chưa có'}</b></div>
+                ${r.missing.length ? `<div class="text-slate-700 dark:text-slate-200">• Còn thiếu: <b>${r.missing.join(', ')}</b></div>` : ''}
+                ${r.issues.map(x => `<div class="text-rose-600 dark:text-rose-300">⚠️ ${x}</div>`).join('')}
+                ${r.refEn ? `<div class="text-slate-600 dark:text-slate-300">• Câu mẫu: <i>"${r.refEn}"</i></div>` : ''}
+                <button type="button" onclick="${retryCall}" class="mt-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold">🔄 Chấm lại bằng AI</button>`;
+        }
+        function spkAward(r) {
+            const sc = r.by === 'ai' ? (r.score == null ? 8 : r.score) : r.score;
+            playFeedbackTone(sc >= 5);
+            addXP(sc >= 7 ? 15 : sc >= 5 ? 8 : 0);
+        }
+
+        function isSpeakingDialogueDone(sc) {
+            const mine = sc.lines.map((l, i) => ({ l, i })).filter(x => x.l.r === currentSpkRole);
+            if (!mine.length) return false;
+            return mine.every(x => spkAiFeedbacks[x.i] && !String(spkAiFeedbacks[x.i]).includes('⏳'));
+        }
+
+        function spkFallbackQuestions(sc, n) {
+            const k = sc.kw3 || [];
+            const pool = [
+                { q: `In your own words, what does "${k[0] || sc.title}" mean, and when would you use it in ${sc.place}?`, hint: `Giải thích nghĩa và tình huống dùng từ "${k[0] || ''}".` },
+                { q: `Imagine the patient is worried. What is one more thing you would say or ask using "${k[1] || k[0] || 'the key words'}"?`, hint: 'Nói thêm một câu trấn an hoặc hỏi thêm bệnh nhân.' },
+                { q: `Make a new sentence with "${k[2] || k[0] || 'a key word'}" in a different clinical situation.`, hint: 'Đặt một câu mới ở tình huống lâm sàng khác.' }
+            ];
+            return pool.slice(0, n);
+        }
+
+        async function generateSpkFollowups() {
+            const sc = SPEAKING_UNITS.find(u => u.id === currentSpkId) || SPEAKING_UNITS[0];
+            const n = Math.random() < 0.5 ? 2 : 3;
+            spkFollow = { id: sc.id, status: 'loading', questions: [], answers: {}, feedbacks: {} };
+            renderActiveSpeakingCard();
+
+            let questions = null;
+            const prompt = `Bạn là giảng viên tiếng Anh Y khoa cho sinh viên Y1.
+Bài học: ${sc.title} (bối cảnh: ${sc.place}). Từ khóa chính: ${(sc.kw3 || []).join(', ')}.
+Hội thoại vừa luyện:\n${sc.lines.map(l => `${l.r}: ${l.en}`).join('\n')}
+Hãy đặt ${n} câu hỏi tiếng Anh NGẮN, MỚI (không lặp lại hội thoại), liên quan trực tiếp đến bài học, để sinh viên trả lời bằng 1-2 câu tiếng Anh.
+Chỉ trả về DUY NHẤT một mảng JSON, không giải thích: [{"q":"câu hỏi tiếng Anh","hint":"gợi ý ngắn bằng tiếng Việt"}]`;
+            const text = await spkGeminiText(prompt, AI_QGEN_RULES, 0.7);
+            if (text) {
+                try {
+                    const m = text.replace(/```json|```/g, '').match(/\[[\s\S]*\]/);
+                    const arr = JSON.parse(m[0]);
+                    questions = arr.filter(x => x && x.q).slice(0, 3).map(x => ({ q: String(x.q), hint: String(x.hint || '') }));
+                    if (!questions.length) questions = null;
+                } catch (e) { questions = null; }
+            }
+            if (!spkFollow || spkFollow.id !== currentSpkId) return;
+            spkFollow.questions = questions || spkFallbackQuestions(sc, n);
+            spkFollow.aiMade = Boolean(questions);
+            spkFollow.status = 'ready';
+            renderActiveSpeakingCard();
+        }
+
+        function renderSpkFollowupHtml(sc) {
+            const done = isSpeakingDialogueDone(sc);
+            if (done && !spkFollow) { spkFollow = { id: sc.id, status: 'loading', questions: [], answers: {}, feedbacks: {} }; setTimeout(generateSpkFollowups, 50); }
+            const head = `<div class="flex items-center justify-between gap-2"><h4 class="text-sm font-black text-indigo-700 dark:text-indigo-300">🧠 Câu hỏi mở rộng từ AI</h4>`;
+            const wrap = inner => `<div class="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border-2 border-indigo-400/40 space-y-3">${inner}</div>`;
+            if (!spkFollow || spkFollow.id !== sc.id) {
+                return wrap(`${head}<button type="button" onclick="generateSpkFollowups()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">Mở ngay</button></div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Chấm AI xong các lượt của bạn, AI sẽ tự đặt thêm 2–3 câu hỏi liên quan đến bài này để bạn trả lời.</p>`);
+            }
+            if (spkFollow.status === 'loading') {
+                return wrap(`${head}</div><p class="text-xs font-bold text-indigo-600 dark:text-indigo-300">⏳ AI đang nghĩ câu hỏi cho bạn...</p>`);
+            }
+            const items = spkFollow.questions.map((it, i) => {
+                const val = (spkFollow.answers[i] || '').replace(/"/g, '&quot;');
+                const fb = spkFollow.feedbacks[i];
+                return `
+                    <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <p class="text-sm font-bold text-slate-900 dark:text-white"><span class="text-indigo-600 mr-1">Q${i + 1}.</span>${it.q}</p>
+                            <button type="button" onclick="speakText(spkFollow.questions[${i}].q)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-teal-700 dark:text-teal-300 text-xs font-bold shrink-0"><i class="fa-solid fa-volume-high"></i></button>
+                        </div>
+                        ${it.hint ? `<p class="text-xs text-slate-500 dark:text-slate-400 italic">💡 ${it.hint}</p>` : ''}
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input id="spk-fu-input-${i}" type="text" value="${val}" oninput="spkFollow.answers[${i}]=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();evaluateSpkFollowup(${i});}" placeholder="Trả lời bằng tiếng Anh..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                            <div class="flex gap-1.5 shrink-0">
+                                <button type="button" id="spk-fu-mic-${i}" onclick="recordSpkFollowup(${i})" class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-900 text-xs font-bold">🎤</button>
+                                <button type="button" onclick="evaluateSpkFollowup(${i})" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">✨ Chấm AI</button>
+                            </div>
+                        </div>
+                        ${fb ? `<div class="p-3 rounded-xl bg-indigo-50 dark:bg-slate-950 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1 animate-pop">${fb}</div>` : ''}
+                    </div>`;
+            }).join('');
+            return wrap(`${head}<button type="button" onclick="generateSpkFollowups()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-bold">🔄 Bộ câu hỏi khác</button></div>
+                <p class="text-[11px] text-slate-500">${spkFollow.aiMade ? '✨ Do Gemini AI tự nghĩ ra cho bài này' : '⚡ Bộ câu hỏi gợi ý (chưa gọi được Gemini)'}</p>${items}`);
+        }
+
+        async function evaluateSpkFollowup(i) {
+            if (!spkFollow) return;
+            const sc = SPEAKING_UNITS.find(u => u.id === currentSpkId) || SPEAKING_UNITS[0];
+            const it = spkFollow.questions[i];
+            const ans = (document.getElementById(`spk-fu-input-${i}`)?.value || spkFollow.answers[i] || '').trim();
+            if (!ans) { showToast('Hãy nhập hoặc nói câu trả lời trước khi chấm!', 'fa-pen'); return; }
+            spkFollow.answers[i] = ans;
+            spkFollow.feedbacks[i] = '<span class="text-indigo-600 font-bold">⏳ Đang chấm câu trả lời...</span>';
+            renderActiveSpeakingCard();
+
+            const prompt = `Bài học: ${sc.title} (${sc.place}). Từ khóa: ${(sc.kw3 || []).join(', ')}.
+Đây là câu hỏi mở rộng, không có câu mẫu — hãy chấm độ phù hợp với câu hỏi.
+Câu hỏi: "${it.q}"
+Sinh viên nói (có thể là văn bản từ nhận dạng giọng nói): "${ans}"
+Hãy chấm theo đúng quy tắc và định dạng đã cho.`;
+            const r = await gradeAiFirst(prompt, () => spkScriptGrade({ text: ans, refEn: it.q, kws: sc.kw3 || [], mode: 'followup' }));
+            if (!spkFollow || spkFollow.id !== sc.id) return;
+            r.refEn = '';
+            spkFollow.feedbacks[i] = spkFormatGrade(r, `evaluateSpkFollowup(${i})`);
+            spkAward(r);
+            renderActiveSpeakingCard();
+        }
+
+        function recordSpkFollowup(i) {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) { showToast('Trình duyệt chưa hỗ trợ thu âm trực tiếp (hãy dùng Chrome/Edge).', 'fa-microphone-slash'); return; }
+            const rec = new SpeechRec();
+            rec.lang = 'en-US';
+            const mic = document.getElementById(`spk-fu-mic-${i}`);
+            if (mic) mic.classList.add('mic-recording', 'bg-rose-600', 'text-white');
+            rec.onresult = e => {
+                const text = e.results[0][0].transcript;
+                spkFollow.answers[i] = text;
+                const inp = document.getElementById(`spk-fu-input-${i}`);
+                if (inp) inp.value = text;
+            };
+            rec.onend = () => { if (mic) mic.classList.remove('mic-recording', 'bg-rose-600', 'text-white'); };
+            rec.onerror = () => { if (mic) mic.classList.remove('mic-recording', 'bg-rose-600', 'text-white'); };
+            rec.start();
         }
 
         function saveLineToPhrasebook(idx) {
