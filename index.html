@@ -2558,7 +2558,17 @@
         }
 
         const DEFAULT_GEMINI_KEY = 'AQ.Ab8RN6LOLqsM9tun8GLjr64S1PfjYH1OjsQMwXe9bUJRBgfwWA';
-
+        const AI_RULES = `Bạn là giảng viên tiếng Anh Y khoa đang đánh giá bài Speaking của sinh viên Y1.
+Nguyên tắc chấm:
+1. Công tâm: điểm phải khớp với nhận xét, không khen chung chung, không bắt lỗi không có thật.
+2. Ghi nhận trước: nêu 1-2 từ/cụm từ y khoa sinh viên dùng ĐÚNG hoặc đã cố gắng dùng, trích nguyên văn.
+3. Lỗi dùng từ: ghi theo mẫu [từ sinh viên dùng] → [cách dùng đúng] + lý do ngắn.
+4. Không trừ điểm lỗi chính tả, dấu câu (đây là bài nói).
+5. Câu trả lời quá ngắn hoặc lạc đề: nói thẳng và hướng dẫn nói lại.
+6. Bài tốt thì nói bài tốt, đừng cố tìm lỗi.
+7. Kết thúc bằng 1 câu nâng cấp tự nhiên như bác sĩ bản xứ.
+Thang điểm /10: đúng yêu cầu 3, thuật ngữ y khoa 3, ngữ pháp và độ tự nhiên 2, mức đầy đủ 2.
+Nhận xét bằng tiếng Việt, tối đa 5 dòng.`;
         function getActiveGeminiKey() {
             try {
                 const local = localStorage.getItem('avcn_medical_er_gemini_key') || '';
@@ -2601,7 +2611,7 @@ Hãy nhận xét ngắn gọn bằng tiếng Việt (tối đa 4 dòng):
                     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                        body: JSON.stringify({   systemInstruction: { parts: [{ text: AI_RULES }] },   contents: [{ parts: [{ text: prompt }] }],   generationConfig: { temperature: 0.2 } })
                     });
                     const data = await res.json();
                     const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
