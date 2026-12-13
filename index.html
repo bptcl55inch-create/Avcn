@@ -1562,7 +1562,10 @@
             if (mode === 'flashcard') renderFlashcard();
             if (mode === 'xray') renderXray();
             if (mode === 'speaking') renderSpeaking();
-            if (mode === 'practice') switchPracticeSubMode(practiceSubMode);
+           if (mode === 'practice') {
+    switchPracticeSubMode(practiceSubMode);
+    if (practiceSubMode === 'mock') startMockTimer();
+}
             if (mode === 'cheatsheet') renderCheatSheet();
         }
 
@@ -1816,6 +1819,7 @@
                 if (clk) clk.textContent = new Date().toTimeString().slice(0, 5);
             } else if (sub === 'mock') {
                 populateMockSetSelector();
+                startMockTimer();
             }
         }
 
@@ -2204,6 +2208,22 @@
 
             return assembled.map((item, idx) => ({ ...item, index: idx }));
         }
+function startMockTimer() {
+    if (mockTimer) clearInterval(mockTimer);
+    if (!mockQuestions.length || document.getElementById('mock-active')?.classList.contains('hidden')) return;
+
+    mockTimer = setInterval(() => {
+        mockSecondsLeft--;
+        const mins = String(Math.floor(Math.max(0, mockSecondsLeft) / 60)).padStart(2, '0');
+        const secs = String(Math.floor(Math.max(0, mockSecondsLeft) % 60)).padStart(2, '0');
+        const tEl = document.getElementById('mock-timer-text');
+        if (tEl) tEl.textContent = `${mins}:${secs}`;
+        if (mockSecondsLeft <= 0) {
+            clearInterval(mockTimer);
+            finishMockExam();
+        }
+    }, 1000);
+}
 
         function startMockExam(forcedCode = null) {
             mockQuestions = build50QuestionExam(forcedCode);
@@ -2221,19 +2241,7 @@
             if (badge) badge.textContent = `Đề #${currentMockSetNumber}`;
             renderMockPaper();
             renderMockSheetGrid();
-
-            if (mockTimer) clearInterval(mockTimer);
-            mockTimer = setInterval(() => {
-                mockSecondsLeft--;
-                const mins = String(Math.floor(Math.max(0, mockSecondsLeft) / 60)).padStart(2, '0');
-                const secs = String(Math.max(0, mockSecondsLeft) % 60).padStart(2, '0');
-                const tEl = document.getElementById('mock-timer-text');
-                if (tEl) tEl.textContent = `${mins}:${secs}`;
-                if (mockSecondsLeft <= 0) {
-                    clearInterval(mockTimer);
-                    finishMockExam();
-                }
-            }, 1000);
+           startMockTimer();
         }
 
         function renderMockPaper() {
@@ -2590,8 +2598,13 @@
 
         window.addEventListener('resize', () => {
             if (deviceLayoutMode === 'auto') applyDeviceLayoutMode();
-        });
-
+        }); 
+    
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && currentMode === 'practice' && practiceSubMode === 'mock') {
+        startMockTimer();
+    }
+});
         window.addEventListener('DOMContentLoaded', () => {
             applyDeviceLayoutMode();
             loadState();
