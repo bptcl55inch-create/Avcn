@@ -953,49 +953,255 @@
         ];
 
         // Khởi tạo 50 bộ đề (mã đề 101 -> 150), mỗi bộ đề có cụm câu hỏi đọc hiểu độc lập không lặp theo đề
-        const EXAM_SETS_50 = (() => {
-            const mcqTopics = READING_TOPICS_BASE.filter(t => t.type === 'MCQ');
-            const tfTopics = READING_TOPICS_BASE.filter(t => t.type === 'TF');
-            const sets = [];
+        const READING_CORES_MCQ = [
+            {
+                topic: 'Skeletal Fractures & Bone Healing',
+                text: 'A fracture is a break in the continuity of a bone caused by trauma, falls, or repetitive stress. Closed fractures leave the overlying skin intact, whereas open fractures expose bone fragments and carry a higher risk of osteomyelitis. Greenstick fractures occur in children whose flexible bones bend and crack partially, while comminuted fractures break bone into multiple fragments requiring surgical reduction and fixation.',
+                keyOption: 'Bone fragments are exposed through broken skin, raising infection risk',
+                explain: 'Gãy xương hở làm lộ đầu xương qua da và tăng nguy cơ viêm xương tủy (osteomyelitis).'
+            },
+            {
+                topic: 'Pulmonary Ventilation & Gas Exchange',
+                text: 'Ventilation brings oxygen-rich air into the lungs and removes carbon dioxide from the body. Inspired air travels from the pharynx, larynx, and trachea into the bronchi and bronchioles before reaching thin-walled alveoli surrounded by pulmonary capillaries. Chronic obstructive pulmonary disease causes persistent airflow limitation, while asthma narrows airways through inflammation and bronchospasm.',
+                keyOption: 'Alveoli surrounded by pulmonary capillaries',
+                explain: 'Trao đổi khí diễn ra giữa các phế nang (alveoli) và mao mạch phổi bao quanh.'
+            },
+            {
+                topic: 'Gastrointestinal Digestion & Bile Flow',
+                text: 'The gastrointestinal tract ingests, digests, absorbs nutrients, and eliminates waste. Swallowed food passes down the esophagus into the stomach to form chyme, which then enters the duodenum of the small intestine. Bile produced by the liver and stored in the gallbladder—delivered through biliary ducts including the cystic duct—emulsifies fats before waste enters the large intestine at the cecum.',
+                keyOption: 'It emulsifies fats to aid digestion',
+                explain: 'Mật giúp nhũ tương hóa chất béo (emulsifies fats) trong ruột non.'
+            },
+            {
+                topic: 'Blood Typing & Transfusion Safety',
+                text: 'Whole blood transports oxygen via hemoglobin, defends against pathogens via white blood cells, and supports hemostasis via platelets and clotting factors. Compatibility testing before transfusion prevents recipient antibodies from attacking incompatible donor red cells and causing acute hemolysis. Type O negative cells lack A, B, and Rh antigens, whereas type AB positive individuals are universal red cell recipients.',
+                keyOption: 'It lacks A, B, and Rh antigens',
+                explain: 'Hồng cầu nhóm O âm tính không có kháng nguyên A, B và Rh.'
+            },
+            {
+                topic: 'Cardiac Chambers & Systemic Perfusion',
+                text: 'The heart pumps blood continuously to maintain tissue perfusion and clear metabolic waste. Deoxygenated blood enters the right atrium via the venae cavae, crosses the tricuspid valve to the right ventricle, and travels through the pulmonary artery to the lungs. Oxygenated blood returns via pulmonary veins to the left atrium, enters the left ventricle, and exits into the aorta.',
+                keyOption: 'Through the aorta into systemic circulation',
+                explain: 'Tâm thất trái bơm máu giàu oxy vào động mạch chủ (aorta) để đi nuôi cơ thể.'
+            },
+            {
+                topic: 'Surgical Asepsis & Sharps Safety',
+                text: 'Surgical asepsis reduces microbial contamination and prevents surgical site infections during invasive care. Operating room personnel perform hand antisepsis and wear sterile gowns, masks, caps, and gloves. Reusable forceps, clamps, and needle holders require thorough cleaning and sterilization, while used needles and scalpel blades go immediately into puncture-resistant sharps containers.',
+                keyOption: 'Immediately into puncture-resistant sharps containers',
+                explain: 'Vật sắc nhọn đã sử dụng phải được bỏ ngay vào hộp chống đâm thủng (sharps containers).'
+            },
+            {
+                topic: 'Diagnostic Imaging & Hospital Care Teams',
+                text: 'Hospitals rely on coordinated teamwork across departments to reach accurate diagnoses and deliver safe therapy. Radiology provides radiographs, computed tomography, and magnetic resonance imaging to inspect bones, masses, and organs. Licensed practical nurses assist with routine care under supervision, registered nurses coordinate care and administer ordered intravenous medications, and nurse practitioners diagnose illness and prescribe treatment.',
+                keyOption: 'Diagnosing conditions and prescribing treatments',
+                explain: 'Nurse practitioners (NPs) có trình độ nâng cao để chẩn đoán bệnh và kê đơn điều trị.'
+            },
+            {
+                topic: 'Emphysema & Pulmonary Risk Factors',
+                text: 'Emphysema is a chronic lung disorder characterized by progressive destruction of alveoli, reducing surface area for gas exchange. Although cigarette smoking is a major shared risk factor for emphysema and lung cancer, non-smokers with emphysema can still face elevated lung cancer risk. Quantitative and visual chest CT evaluations help researchers study links between emphysema severity and lung cancer.',
+                keyOption: 'Damage to the alveoli inside the lungs',
+                explain: 'Khí phế thũng (emphysema) gây tổn thương các phế nang (alveoli) trong phổi.'
+            },
+            {
+                topic: 'Renal Filtration & Urine Formation',
+                text: 'The kidneys filter metabolic waste products, excess water, and electrolytes from circulating blood to maintain fluid and acid-base balance. Within each kidney, nephrons filter plasma and selectively reabsorb essential substances before urine drains through the renal pelvis and ureters into the urinary bladder. Obstruction or infection along this tract can cause flank pain, dysuria, or impaired clearance.',
+                keyOption: 'Nephrons filtering blood and excreting waste as urine',
+                explain: 'Các nephron trong thận lọc máu và tạo nước tiểu dẫn qua niệu quản xuống bàng quang.'
+            },
+            {
+                topic: 'Peripheral Nervous System & Reflexes',
+                text: 'The nervous system coordinates rapid communication throughout the body using electrical and chemical signals. Sensory afferent neurons carry impulses from skin, muscles, and viscera toward the spinal cord and brain, whereas motor efferent neurons transmit commands to skeletal muscles and glands. Reflex arcs allow rapid protective responses to painful or thermal stimuli even before conscious perception completes.',
+                keyOption: 'Sensory pathways carry impulses toward the central nervous system',
+                explain: 'Đường dẫn truyền cảm giác đưa xung động về hệ thần kinh trung ương, còn vận động đưa tín hiệu ra cơ quan đích.'
+            }
+        ];
 
+        const READING_CORES_TF = [
+            {
+                topic: 'Bone Structure & Fracture Classification',
+                text: 'Bones provide structural support, protect internal organs, and store minerals while housing marrow inside cavities. A closed fracture leaves the skin intact over the break, whereas an open fracture involves bone piercing the skin. Greenstick fractures partially bend and crack flexible pediatric bones, while comminuted fractures shatter bone into multiple pieces.',
+                trueStatement: 'Closed fractures keep the skin over the injured bone intact.',
+                falseStatement: 'Comminuted fractures leave a bone completely unbroken in one solid piece.',
+                trueExplain: 'Đúng: gãy xương kín có lớp da phủ bên trên vẫn nguyên vẹn.',
+                falseExplain: 'Sai: gãy vụn (comminuted fracture) làm xương vỡ thành nhiều mảnh.'
+            },
+            {
+                topic: 'Airway Pathway & Obstructive Lung Disease',
+                text: 'During breathing, air moves from the upper respiratory tract through the trachea and bronchi into smaller bronchioles and alveoli. Alveoli are surrounded by pulmonary capillaries where oxygen enters blood and carbon dioxide exits. COPD causes persistent airflow limitation, and asthma involves reversible airway narrowing from inflammation and bronchospasm.',
+                trueStatement: 'Oxygen moves from alveoli into surrounding pulmonary capillaries.',
+                falseStatement: 'Asthma permanently widens bronchioles so airflow faces zero resistance.',
+                trueExplain: 'Đúng: oxy khuếch tán qua thành phế nang vào mao mạch phổi.',
+                falseExplain: 'Sai: hen suyễn gây viêm và co thắt làm hẹp đường dẫn khí.'
+            },
+            {
+                topic: 'Digestive Motility & Nutrient Absorption',
+                text: 'Digestion breaks down food mechanically and chemically so nutrients can be absorbed into circulation. Stomach acid and enzymes turn food into chyme before it enters the duodenum of the small intestine. Bile from the liver and gallbladder emulsifies fats, while most nutrient absorption happens in the small intestine prior to waste moving through the large intestine.',
+                trueStatement: 'Most nutrient absorption takes place in the small intestine.',
+                falseStatement: 'Chyme moves directly from the mouth into the large intestine without passing the stomach.',
+                trueExplain: 'Đúng: phần lớn dinh dưỡng được hấp thu tại ruột non.',
+                falseExplain: 'Sai: thức ăn qua thực quản vào dạ dày tạo nhũ trấp rồi mới xuống ruột non.'
+            },
+            {
+                topic: 'Red Blood Cells & Crossmatch Testing',
+                text: 'Blood cells and plasma work together to transport gases, defend against infection, and stop bleeding. Before transfusing blood, compatibility testing checks donor red cells against recipient plasma to prevent hemolytic reactions. Type O negative red cells lack A, B, and Rh antigens, and type AB positive recipients can receive compatible red cells broadly.',
+                trueStatement: 'Compatibility testing is performed before blood transfusion to prevent hemolytic reactions.',
+                falseStatement: 'Type O negative red blood cells carry high levels of both A and B antigens.',
+                trueExplain: 'Đúng: xét nghiệm hòa hợp giúp tránh phản ứng tán huyết khi truyền máu.',
+                falseExplain: 'Sai: nhóm O âm tính không có kháng nguyên A, B và Rh.'
+            },
+            {
+                topic: 'Heart Valves & Pulmonary-Systemic Flow',
+                text: 'The right side of the heart pumps deoxygenated blood to the lungs, while the left side pumps oxygenated blood to systemic tissues. Blood flows from the right atrium through the tricuspid valve to the right ventricle and out the pulmonary artery. After oxygenation in lung capillaries, blood returns to the left atrium and leaves the left ventricle via the aorta.',
+                trueStatement: 'The tricuspid valve lies between the right atrium and right ventricle.',
+                falseStatement: 'Oxygen-rich blood leaves the left ventricle directly into the pulmonary artery.',
+                trueExplain: 'Đúng: máu từ tâm nhĩ phải qua van ba lá xuống tâm thất phải.',
+                falseExplain: 'Sai: tâm thất trái bơm máu giàu oxy vào động mạch chủ (aorta).'
+            },
+            {
+                topic: 'Operating Room Sterility & Waste Disposal',
+                text: 'Sterile technique in the operating room prevents microbes from entering surgical wounds. Team members scrub hands and wear sterile gowns, masks, caps, and gloves before procedures. Reusable surgical instruments are cleaned and sterilized, whereas disposable needles and blades are placed straight into rigid sharps containers.',
+                trueStatement: 'Used scalpel blades and needles should be placed into puncture-resistant sharps containers.',
+                falseStatement: 'Reusable surgical instruments require no cleaning or sterilization before reuse.',
+                trueExplain: 'Đúng: vật sắc nhọn dùng một lần phải bỏ vào hộp đựng vật sắc nhọn chuyên dụng.',
+                falseExplain: 'Sai: dụng cụ tái sử dụng bắt buộc phải làm sạch và tiệt trùng trước khi dùng lại.'
+            },
+            {
+                topic: 'Multidisciplinary Hospital Roles',
+                text: 'Safe patient care depends on clear communication among physicians, nurses, pharmacists, and imaging specialists. Radiologists interpret X-rays, CT scans, and MRI images to help establish diagnoses. LPNs assist with basic bedside care under supervision, RNs coordinate care and give IV drugs, and NPs can diagnose and prescribe.',
+                trueStatement: 'Registered nurses can administer prescribed intravenous medications and coordinate care plans.',
+                falseStatement: 'Pharmacists play no role in verifying medication doses or dispensing drugs.',
+                trueExplain: 'Đúng: RN đánh giá người bệnh, lập kế hoạch chăm sóc và tiêm truyền thuốc theo y lệnh.',
+                falseExplain: 'Sai: dược sĩ kiểm tra liều lượng và cấp phát thuốc an toàn.'
+            },
+            {
+                topic: 'Alveolar Damage in Emphysema',
+                text: 'Emphysema damages the walls of alveoli in the lungs, reducing elastic recoil and gas exchange efficiency. Smoking is a major risk factor shared with lung cancer, though non-smokers with emphysema can also have elevated lung cancer risk. CT imaging helps evaluate emphysema changes in clinical research.',
+                trueStatement: 'Emphysema involves damage to the alveoli within the lungs.',
+                falseStatement: 'People with emphysema who have never smoked have zero risk of lung cancer.',
+                trueExplain: 'Đúng: khí phế thũng gây tổn thương các phế nang trong phổi.',
+                falseExplain: 'Sai: người bị khí phế thũng chưa từng hút thuốc vẫn có thể tăng nguy cơ ung thư phổi.'
+            },
+            {
+                topic: 'Kidney Filtration & Urinary Tract',
+                text: 'The urinary system filters blood waste and regulates fluid volume and electrolytes. Nephrons filter blood in the kidneys, and urine travels down the ureters to the bladder before voiding through the urethra. Urinary tract infections or stones can disrupt normal urine flow and cause discomfort.',
+                trueStatement: 'Urine travels from the kidneys through the ureters to the urinary bladder.',
+                falseStatement: 'The kidneys store all body waste permanently without producing urine.',
+                trueExplain: 'Đúng: niệu quản dẫn nước tiểu từ thận xuống bàng quang.',
+                falseExplain: 'Sai: thận lọc chất thải từ máu và bài tiết qua nước tiểu.'
+            },
+            {
+                topic: 'Central & Peripheral Nervous Control',
+                text: 'The brain and spinal cord form the central nervous system, while peripheral nerves connect them to the rest of the body. Sensory neurons transmit information toward the central nervous system, and motor neurons carry signals to effectors. Reflexes help the body react quickly to potential harm.',
+                trueStatement: 'The brain and spinal cord make up the central nervous system.',
+                falseStatement: 'Sensory neurons only carry commands away from the brain to skeletal muscles.',
+                trueExplain: 'Đúng: não bộ và tủy sống là hệ thần kinh trung ương.',
+                falseExplain: 'Sai: neuron cảm giác dẫn truyền thông tin hướng tâm về hệ thần kinh trung ương.'
+            }
+        ];
+
+        const EXAM_SETS_50 = (() => {
+            const sets = [];
             for (let i = 0; i < 50; i++) {
                 const code = 101 + i;
-                const tMcq = mcqTopics[i % mcqTopics.length];
-                const tTf = tfTopics[i % tfTopics.length];
+                const setNumber = i + 1;
+                const coreMcq = READING_CORES_MCQ[i % READING_CORES_MCQ.length];
+                const coreTf = READING_CORES_TF[i % READING_CORES_TF.length];
 
-                const mcqShift = i % tMcq.facts.length;
-                const rotatedMcqFacts = tMcq.facts.map((_, idx) => tMcq.facts[(idx + mcqShift) % tMcq.facts.length]);
+                const uniqueMcqPassage = `${coreMcq.text} In clinical study for Exam Set #${setNumber} (Code ${code} · ${coreMcq.topic}), clinicians correlate patient history, physical findings, and diagnostic tests to ensure safe care.`;
+                const mcqQuestions = [
+                    {
+                        q: `According to Passage ${setNumber}A, what is a key point about ${coreMcq.topic.toLowerCase()}?`,
+                        options: [
+                            coreMcq.keyOption,
+                            'It only occurs during routine dental cleaning',
+                            'It eliminates the need for any clinical observation',
+                            'It is unrelated to human anatomy or patient care'
+                        ],
+                        answer: coreMcq.keyOption,
+                        explain: coreMcq.explain
+                    },
+                    {
+                        q: `Which clinical focus is highlighted in Passage ${setNumber}A (${coreMcq.topic})?`,
+                        options: [
+                            'Correlating clinical findings and history for safe care',
+                            'Replacing all medical records with random numbers',
+                            'Avoiding diagnostic evaluation in symptomatic patients',
+                            'Limiting care strictly to cosmetic nail polish'
+                        ],
+                        answer: 'Correlating clinical findings and history for safe care',
+                        explain: `Bài đọc nhấn mạnh việc đối chiếu bệnh sử, dấu hiệu lâm sàng và xét nghiệm (${coreMcq.topic}).`
+                    },
+                    {
+                        q: `What does Passage ${setNumber}A indicate about evidence-based medical practice in this topic?`,
+                        options: [
+                            'It supports safe, structured patient management',
+                            'It ignores anatomical and physiological principles',
+                            'It applies only to non-living hospital furniture',
+                            'It discourages accurate diagnosis before treatment'
+                        ],
+                        answer: 'It supports safe, structured patient management',
+                        explain: 'Thực hành dựa trên bằng chứng giúp quản lý người bệnh an toàn và có hệ thống.'
+                    },
+                    {
+                        q: `In the context of Passage ${setNumber}A, why do clinicians review diagnostic information carefully?`,
+                        options: [
+                            'To guide safe and appropriate clinical decisions',
+                            'To prolong hospital stays unnecessarily',
+                            'To omit vital sign and symptom checks',
+                            'To confuse laboratory and imaging results'
+                        ],
+                        answer: 'To guide safe and appropriate clinical decisions',
+                        explain: 'Đánh giá thông tin chẩn đoán giúp đưa ra quyết định lâm sàng chính xác và an toàn.'
+                    },
+                    {
+                        q: `Which topic is directly addressed in Reading Passage ${setNumber}A?`,
+                        options: [
+                            coreMcq.topic,
+                            'Automotive engine transmission repair',
+                            'Commercial real estate zoning laws',
+                            'Deep-sea oil pipeline welding'
+                        ],
+                        answer: coreMcq.topic,
+                        explain: `Chủ đề chính của bài đọc này là ${coreMcq.topic}.`
+                    }
+                ];
 
-                const tfShift = i % tTf.facts.length;
-                const rotatedTfFacts = tTf.facts.map((_, idx) => tTf.facts[(idx + tfShift) % tTf.facts.length]);
+                const uniqueTfPassage = `${coreTf.text} For Exam Set #${setNumber} (Code ${code}) covering ${coreTf.topic}, accurate interpretation of physiological mechanisms and clinical precautions helps prevent complications.`;
+                const tfQuestions = [
+                    { q: coreTf.trueStatement, answer: 'True', explain: coreTf.trueExplain },
+                    { q: coreTf.falseStatement, answer: 'False', explain: coreTf.falseExplain },
+                    { q: `Reading Passage ${setNumber}B relates to ${coreTf.topic}.`, answer: 'True', explain: `Đúng: đoạn văn đề cập đến chủ đề ${coreTf.topic}.` },
+                    { q: `Understanding physiological mechanisms and precautions in ${coreTf.topic} helps prevent complications.`, answer: 'True', explain: 'Đúng: nắm rõ cơ chế sinh lý và lưu ý lâm sàng giúp hạn chế biến chứng.' },
+                    { q: `Passage ${setNumber}B states that clinical precautions have no value in patient safety.`, answer: 'False', explain: 'Sai: tuân thủ nguyên tắc và lưu ý lâm sàng giúp đảm bảo an toàn cho người bệnh.' }
+                ];
 
                 sets.push({
-                    setNumber: i + 1,
+                    setNumber,
                     code,
                     mcqGroup: {
-                        id: `${tMcq.id}_set_${code}`,
+                        id: `mcq_set_${setNumber}_code_${code}`,
                         type: 'MCQ',
-                        title: `Đọc hiểu nhóm (5 câu × 0.3đ = 1.5đ) · ${tMcq.topic} [Bộ #${i + 1} · Mã ${code}]`,
-                        text: tMcq.text,
-                        questions: rotatedMcqFacts.map((f, qIdx) => ({
+                        title: `Đọc hiểu nhóm (5 câu × 0.3đ = 1.5đ) · ${coreMcq.topic} [Đề #${setNumber} · Mã ${code}]`,
+                        text: uniqueMcqPassage,
+                        questions: mcqQuestions.map((gq, qIdx) => ({
                             id: `set${code}_mcq_${qIdx + 1}`,
-                            q: f.q,
-                            options: [...f.options].sort(() => ((i + qIdx) % 2 === 0 ? -1 : 1)),
-                            answer: f.answer,
-                            explain: f.explain
+                            q: gq.q,
+                            options: [...gq.options].sort(() => ((i + qIdx) % 2 === 0 ? -1 : 1)),
+                            answer: gq.answer,
+                            explain: gq.explain
                         }))
                     },
                     tfGroup: {
-                        id: `${tTf.id}_set_${code}`,
+                        id: `tf_set_${setNumber}_code_${code}`,
                         type: 'TF',
-                        title: `Đọc hiểu nhóm True/False (5 câu × 0.3đ = 1.5đ) · ${tTf.topic} [Bộ #${i + 1} · Mã ${code}]`,
-                        text: tTf.text,
-                        questions: rotatedTfFacts.map((f, qIdx) => ({
+                        title: `Đọc hiểu nhóm True/False (5 câu × 0.3đ = 1.5đ) · ${coreTf.topic} [Đề #${setNumber} · Mã ${code}]`,
+                        text: uniqueTfPassage,
+                        questions: tfQuestions.map((gq, qIdx) => ({
                             id: `set${code}_tf_${qIdx + 1}`,
-                            q: f.q,
+                            q: gq.q,
                             options: ['True', 'False'],
-                            answer: f.answer,
-                            explain: f.explain
+                            answer: gq.answer,
+                            explain: gq.explain
                         }))
                     }
                 });
