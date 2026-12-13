@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <title>MedVocab Ultimate & Medical English ER - Siêu Ứng Dụng Y Khoa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        @media (max-width: 640px) {
+            input[type="text"], textarea, select {
+                font-size: 16px !important;
+            }
+            .mobile-safe-pb {
+                padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
+            }
+        }
+
+        /* Chuyển đổi giao diện Máy tính / Điện thoại */
+        body.force-mobile .desktop-only { display: none !important; }
+        body.force-mobile .mobile-only { display: block !important; }
+        body.force-mobile .app-shell {
+            max-width: 440px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            border-left: 1px solid rgba(148, 163, 184, 0.35);
+            border-right: 1px solid rgba(148, 163, 184, 0.35);
+            min-height: 100vh;
+            padding-bottom: 5.5rem !important;
+        }
+        body.force-mobile .mock-desktop-aside { display: none !important; }
+        body.force-mobile .mock-desktop-main { grid-column: span 12 / span 12 !important; }
+        body.force-mobile .mock-mobile-dock-bar { display: block !important; max-width: 440px; margin: 0 auto; }
+
+        body.force-desktop .desktop-only { display: flex !important; }
+        body.force-desktop .mobile-only,
+        body.force-desktop .mock-mobile-dock-bar { display: none !important; }
+        body.force-desktop .mock-desktop-aside { display: block !important; }
+
+        /* 3D Flashcard Flip */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px); }
+            40% { transform: translateX(7px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .animate-shake { animation: shake 0.38s ease-in-out; }
+
+        @keyframes pop {
+            0% { transform: scale(0.95); opacity: 0.75; }
+            60% { transform: scale(1.02); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        .animate-pop { animation: pop 0.25s ease-out; }
+
+        @keyframes micPulse {
+            0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+            70% { box-shadow: 0 0 0 14px rgba(244, 63, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+        }
+        .mic-recording { animation: micPulse 1.3s infinite; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-teal-50/40 to-indigo-50/30 dark:from-slate-950 dark:via-slate-900 dark:to-teal-950/30 text-slate-900 dark:text-slate-100 mobile-safe-pb">
+
+    <div id="app-root-shell" class="app-shell flex-1 flex flex-col w-full transition-all duration-300">
+
+        <!-- ===================================================================== -->
+        <!-- COMPACT TOP HEADER: BRAND, XP/STREAK, DEVICE MODE, SYNC, THEME & UNIT -->
+        <!-- ===================================================================== -->
+        <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+                <!-- Brand & Rank -->
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <i class="fa-solid fa-staff-snake text-sm sm:text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-black text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate">MedVocab <span class="text-teal-600 dark:text-teal-400">ER</span></span>
+                            <span id="user-rank-badge" class="px-1.5 py-0.5 rounded-md bg-teal-50 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 text-[10px] font-extrabold truncate">Lv.1 Sinh viên Y1</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <div class="w-20 sm:w-32 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div id="xp-bar-fill" class="h-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-all duration-300" style="width: 8%"></div>
+                            </div>
+                            <span id="xp-text" class="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">0/100 XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats & Utility Buttons -->
+                <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                    <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-300 text-xs font-extrabold border border-orange-200/60 dark:border-orange-500/30" title="Chuỗi ngày học liên tiếp">
+                        🔥 <span id="dailyStreakDisplay">1 ngày</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-xs font-extrabold border border-emerald-200/60 dark:border-emerald-500/30" title="Số từ đã thuộc">
+                        ✅ <span id="masteredCountDisplay">0</span>/<span id="totalCountDisplay">48</span>
+                    </span>
+
+                    <button type="button" onclick="cycleDeviceLayoutMode()" id="device-mode-btn" class="px-2 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold border border-indigo-200/70 dark:border-indigo-500/30 transition flex items-center gap-1 min-h-[34px]" title="Chuyển giao diện Máy tính / Điện thoại">
+                        <i id="device-mode-icon" class="fa-solid fa-desktop"></i>
+                        <span id="device-mode-label" class="hidden sm:inline">Tự động</span>
+                    </button>
+
+                    <button type="button" onclick="openCloudModal()" class="px-2.5 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-500/20 hover:bg-blue-100 text-blue-700 dark:text-blue-300 text-xs font-bold border border-blue-200/70 dark:border-blue-500/30 transition flex items-center gap-1 min-h-[34px]" title="Đồng bộ đám mây">
+                        <span>☁️</span>
+                        <span id="header-sync-label" class="hidden sm:inline">Đồng bộ</span>
+                    </button>
+
+                    <button type="button" onclick="toggleSound()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition" title="Bật/Tắt âm thanh">
+                        <i id="soundIcon" class="fa-solid fa-volume-high text-xs sm:text-sm text-slate-600 dark:text-slate-300"></i>
+                    </button>
+
+                    <button type="button" onclick="toggleTheme()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition" title="Chế độ Sáng/Tối">
+                        <i id="themeIcon" class="fa-solid fa-moon text-xs sm:text-sm text-slate-600"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Unit Filter Pills Bar -->
+            <div class="max-w-6xl mx-auto px-3 sm:px-5 pb-2 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+                    <div class="inline-flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold shrink-0">
+                        <button type="button" id="scope-all-btn" onclick="setStudyScope('all')" class="px-2.5 py-1 rounded-lg bg-teal-600 text-white shadow-sm transition">
+                            🌐 Tất cả (<span id="count-all">48</span>)
+                        </button>
+                        <button type="button" id="scope-topic-btn" onclick="setStudyScope('topic')" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-teal-600 transition">
+                            📌 Theo bài
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="selectUnit('weak')" data-unit="weak" class="unit-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 hover:border-rose-300">
+                            ⚠️ Hay sai (<span id="weakTabCount">0</span>)
+                        </button>
+                        <button type="button" onclick="selectUnit('custom')" data-unit="custom" class="unit-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-400 border border-slate-200 dark:border-slate-700 hover:border-purple-300">
+                            ✨ Tự thêm (<span id="customTabCount">0</span>)
+                        </button>
+                    </div>
+                </div>
+
+                <div id="topic-pills-row" class="hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <button type="button" onclick="selectUnit('1')" data-unit="1" class="unit-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-300">🩸 Blood</button>
+                    <button type="button" onclick="selectUnit('2')" data-unit="2" class="unit-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-300">🦴 Bones</button>
+                    <button type="button" onclick="selectUnit('3')" data-unit="3" class="unit-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-300">🧰 Hospital equipment</button>
+                    <button type="button" onclick="selectUnit('7')" data-unit="7" class="unit-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-300">🌬️ Respiratory system</button>
+                    <button type="button" onclick="selectUnit('8')" data-unit="8" class="unit-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-300">❤️ Circulatory system</button>
+                    <button type="button" onclick="selectUnit('9')" data-unit="9" class="unit-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-300">🍽️ Digestive system</button>
+                    <button type="button" onclick="selectUnit('12')" data-unit="12" class="unit-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-300">🩺 Nursing</button>
+                    <button type="button" onclick="selectUnit('15')" data-unit="15" class="unit-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-300">🔪 Surgery</button>
+                    <button type="button" onclick="selectUnit('b2_1')" data-unit="b2_1" class="unit-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-300">🏥 Hospital departments</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===================================================================== -->
+        <!-- 5 CORE INTERACTIVE MODES NAVIGATION (DESKTOP TOP + MOBILE BOTTOM BAR) -->
+        <!-- ===================================================================== -->
+        <nav class="hidden sm:block max-w-6xl w-full mx-auto px-3 sm:px-5 pt-3">
+            <div class="grid grid-cols-5 gap-2 bg-white/90 dark:bg-slate-900/90 p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <button type="button" id="tab-flashcard" onclick="switchMode('flashcard')" class="mode-tab flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-extrabold transition-all bg-teal-600 text-white shadow-sm">
+                    <span class="text-base">🃏</span><span>Thẻ 3D</span>
+                </button>
+                <button type="button" id="tab-xray" onclick="switchMode('xray')" class="mode-tab flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-extrabold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span class="text-base">🔬</span><span>Soi X-Quang</span>
+                </button>
+                <button type="button" id="tab-speaking" onclick="switchMode('speaking')" class="mode-tab flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-extrabold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span class="text-base">🎙️</span><span>Speaking AI</span>
+                </button>
+                <button type="button" id="tab-practice" onclick="switchMode('practice')" class="mode-tab flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-extrabold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span class="text-base">⚡</span><span>Luyện Đề</span>
+                </button>
+                <button type="button" id="tab-cheatsheet" onclick="switchMode('cheatsheet')" class="mode-tab flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-extrabold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span class="text-base">📒</span><span>Sổ Tay & Bẫy</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Mobile Thumb-Friendly Bottom Navigation Bar -->
+        <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-1.5 pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom,0px))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+            <div class="grid grid-cols-5 gap-1">
+                <button type="button" id="mtab-flashcard" onclick="switchMode('flashcard')" class="mmode-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-extrabold bg-teal-600 text-white">
+                    <span class="text-base leading-none mb-0.5">🃏</span><span>Thẻ 3D</span>
+                </button>
+                <button type="button" id="mtab-xray" onclick="switchMode('xray')" class="mmode-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-extrabold text-slate-600 dark:text-slate-300">
+                    <span class="text-base leading-none mb-0.5">🔬</span><span>X-Quang</span>
+                </button>
+                <button type="button" id="mtab-speaking" onclick="switchMode('speaking')" class="mmode-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-extrabold text-slate-600 dark:text-slate-300">
+                    <span class="text-base leading-none mb-0.5">🎙️</span><span>Speaking</span>
+                </button>
+                <button type="button" id="mtab-practice" onclick="switchMode('practice')" class="mmode-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-extrabold text-slate-600 dark:text-slate-300">
+                    <span class="text-base leading-none mb-0.5">⚡</span><span>Luyện Đề</span>
+                </button>
+                <button type="button" id="mtab-cheatsheet" onclick="switchMode('cheatsheet')" class="mmode-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-extrabold text-slate-600 dark:text-slate-300">
+                    <span class="text-base leading-none mb-0.5">📒</span><span>Sổ Tay</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- ===================================================================== -->
+        <!-- MAIN CONTENT CONTAINER                                                -->
+        <!-- ===================================================================== -->
+        <main class="max-w-6xl w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 flex-1 flex flex-col">
+
+            <!-- ========================================================= -->
+            <!-- MODE 1: 3D FLASHCARDS & LIVE PRONUNCIATION CHECK          -->
+            <!-- ========================================================= -->
+            <section id="view-flashcard" class="mode-view flex-1 flex flex-col items-center justify-center max-w-2xl w-full mx-auto">
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                        <input type="checkbox" id="onlyUnmasteredCheck" onchange="applyUnitFilter()" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4">
+                        <span>Chỉ hiện từ chưa thuộc</span>
+                    </label>
+                    <span class="text-xs font-mono font-extrabold text-slate-500 dark:text-slate-400">
+                        Thẻ <span id="fc-current-idx">1</span> / <span id="fc-total-idx">48</span>
+                    </span>
+                </div>
+
+                <div onclick="flipCard()" class="perspective-1000 w-full h-72 sm:h-96 cursor-pointer mb-3.5 select-none">
+                    <div id="flashcard-inner" class="relative w-full h-full transform-style-3d shadow-xl rounded-3xl">
+                        <!-- FRONT FACE -->
+                        <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-7 flex flex-col justify-between border border-slate-200/90 dark:border-slate-800">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="fc-unit-badge" class="px-3 py-1 rounded-xl bg-teal-50 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 text-xs font-extrabold">Blood</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span id="fc-weak-badge" class="hidden px-2.5 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[11px] font-bold">⚠️ Hay sai</span>
+                                    <span id="fc-status-badge" class="hidden px-2.5 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">✅ Đã thuộc</span>
+                                </div>
+                            </div>
+
+                            <div class="text-center my-auto px-2">
+                                <p id="fc-category-hint" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Thuật ngữ Y khoa</p>
+                                <h2 id="fc-word" class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight break-words">transfusion</h2>
+
+                                <div class="mt-3.5 flex items-center justify-center gap-2">
+                                    <button type="button" onclick="event.stopPropagation(); speakCurrentWord()" class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-slate-700 dark:text-teal-300 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 border border-slate-200/80 dark:border-slate-700 min-h-[40px]">
+                                        <i class="fa-solid fa-volume-high text-teal-600"></i>
+                                        <span>Nghe chuẩn</span>
+                                    </button>
+                                    <button type="button" id="fc-mic-btn" onclick="event.stopPropagation(); startSpeakingCheck()" class="px-3.5 py-2 rounded-2xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-600 dark:text-rose-300 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 border border-rose-200/80 dark:border-rose-800/60 min-h-[40px]">
+                                        <i class="fa-solid fa-microphone"></i>
+                                        <span id="fc-mic-label">Luyện nói</span>
+                                    </button>
+                                </div>
+
+                                <div id="speech-result-box" class="hidden mt-2.5 px-3.5 py-2 rounded-2xl text-xs font-bold border animate-pop max-w-sm mx-auto">
+                                    <p id="speech-score-text"></p>
+                                    <p id="speech-heard-text" class="text-[11px] font-normal opacity-80 mt-0.5"></p>
+                                </div>
+                            </div>
+
+                            <div class="w-full text-center">
+                                <span class="text-xs text-teal-600 dark:text-teal-300 font-bold bg-teal-50 dark:bg-teal-500/15 px-3.5 py-1.5 rounded-full">
+                                    <i class="fa-solid fa-rotate mr-1"></i>Chạm thẻ để xem nghĩa & Keywords
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- BACK FACE -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900 text-white rounded-3xl p-4 sm:p-7 flex flex-col justify-between overflow-y-auto border border-teal-500/30">
+                            <div class="flex items-start justify-between gap-2 border-b border-white/15 pb-2.5">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 id="fc-back-word" class="text-lg sm:text-2xl font-black text-teal-200">transfusion</h3>
+                                        <button type="button" onclick="event.stopPropagation(); speakCurrentWord()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
+                                            <i class="fa-solid fa-volume-high text-xs"></i>
+                                        </button>
+                                    </div>
+                                    <p id="fc-meaning" class="text-base sm:text-xl font-bold text-white mt-0.5">sự truyền máu</p>
+                                </div>
+                                <span class="text-[11px] bg-white/10 px-2.5 py-1 rounded-lg text-teal-100 shrink-0">Mặt sau</span>
+                            </div>
+
+                            <div class="my-2">
+                                <p class="text-[10px] uppercase tracking-wider text-teal-300 font-bold mb-1">Định nghĩa / Ngữ cảnh tiếng Anh:</p>
+                                <p id="fc-en-def" class="text-xs sm:text-sm text-slate-100 italic bg-white/5 p-2.5 rounded-xl border border-white/10">
+                                    "The process of transferring blood into a person's body."
+                                </p>
+                            </div>
+
+                            <div class="bg-amber-400/15 border border-amber-300/40 rounded-2xl p-2.5 sm:p-3">
+                                <div class="flex items-center gap-1.5 text-amber-300 font-bold text-[11px] uppercase tracking-wider mb-1">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                    <span>Mẹo & Keywords nhận biết đề thi</span>
+                                </div>
+                                <p id="fc-tip" class="text-xs sm:text-sm text-amber-50 leading-relaxed">
+                                    Dấu hiệu: "needs a(n) transfusion" + "bleed to death".
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls Row -->
+                <div class="w-full grid grid-cols-4 gap-2 sm:gap-3">
+                    <button type="button" onclick="prevCard()" class="p-3 sm:py-3.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-1 min-h-[46px]">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span class="hidden sm:inline">Trước</span>
+                    </button>
+
+                    <button type="button" id="btn-mark-mastered" onclick="toggleMastered()" class="col-span-2 p-3 sm:py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition active:scale-95 flex items-center justify-center gap-2 min-h-[46px]">
+                        <i class="fa-solid fa-check-circle"></i>
+                        <span id="btn-mark-text">Đánh dấu Đã thuộc (+15 XP)</span>
+                    </button>
+
+                    <button type="button" onclick="nextCard()" class="p-3 sm:py-3.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-1 min-h-[46px]">
+                        <span class="hidden sm:inline">Tiếp</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <div class="mt-2.5 flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                    <button type="button" onclick="shuffleFlashcards()" class="font-semibold hover:text-teal-600 dark:hover:text-teal-400 flex items-center gap-1.5 py-1.5 px-3 rounded-full hover:bg-white dark:hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-shuffle"></i> Xáo trộn thẻ
+                    </button>
+                    <button type="button" onclick="openAddWordModal()" class="font-semibold hover:text-purple-600 dark:hover:text-purple-400 flex items-center gap-1.5 py-1.5 px-3 rounded-full hover:bg-white dark:hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-plus"></i> Thêm từ mới
+                    </button>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- MODE 2: SOI X-QUANG TỪ LOẠI & THÌ Y KHOA                  -->
+            <!-- ========================================================= -->
+            <section id="view-xray" class="mode-view hidden flex-1 flex flex-col max-w-3xl w-full mx-auto space-y-4">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                        <span class="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-3 py-1 rounded-xl border border-blue-200/60 dark:border-blue-800/60">
+                            <i class="fa-solid fa-x-ray mr-1"></i>Chạm từ màu vàng để soi tín hiệu
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <span id="xray-counter" class="text-xs font-bold text-slate-500">Ca 1 / 6</span>
+                            <button type="button" onclick="nextXray(-1)" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[36px]">← Trước</button>
+                            <button type="button" onclick="nextXray(1)" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-blue-600 text-white text-xs font-bold min-h-[36px]">Tiếp →</button>
+                        </div>
+                    </div>
+                    <div id="xray-sentence-box" class="p-4 sm:p-6 rounded-2xl bg-slate-950 text-slate-100 text-base sm:text-xl leading-relaxed font-semibold border border-slate-800 shadow-inner"></div>
+                    <div id="xray-analysis" class="mt-3.5 p-3.5 sm:p-4 rounded-2xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60"></div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- MODE 3: KHO SPEAKING Y KHOA                               -->
+            <!-- ========================================================= -->
+            <section id="view-speaking" class="mode-view hidden flex-1 flex flex-col max-w-4xl w-full mx-auto space-y-4">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-black">🎙️ Phòng Luyện Nói Y Khoa</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Nghe chuẩn, luyện phản xạ hỏi bệnh & trao đổi đồng nghiệp</p>
+                        </div>
+                        <button type="button" onclick="randomSpeakingCard()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">🎲 Đổi tình huống</button>
+                    </div>
+
+                    <div id="spk-dialogue-lines" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- MODE 4: LUYỆN ĐỀ & THI ĐỀ THẬT CB0110                     -->
+            <!-- ========================================================= -->
+            <section id="view-practice" class="mode-view hidden flex-1 flex flex-col w-full mx-auto">
+                <!-- Sub-mode Switcher Pill (4 Tabs: Quiz, Từ loại/Bị động, Cấp cứu, Thi đề thật) -->
+                <div class="max-w-3xl w-full mx-auto grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mb-3 bg-white/85 dark:bg-slate-900/85 p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <button type="button" onclick="switchPracticeSubMode('quiz')" id="subtab-quiz" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-sm transition">
+                        <i class="fa-solid fa-bolt mr-1"></i>Quiz Tổng Hợp
+                    </button>
+                    <button type="button" onclick="switchPracticeSubMode('pospassive')" id="subtab-pospassive" class="px-3 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-puzzle-piece text-indigo-500 mr-1"></i>Từ Loại & Bị Động
+                    </button>
+                    <button type="button" onclick="switchPracticeSubMode('clinical')" id="subtab-clinical" class="px-3 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-truck-medical text-red-500 mr-1"></i>Khoa Cấp Cứu
+                    </button>
+                    <button type="button" onclick="switchPracticeSubMode('mock')" id="subtab-mock" class="px-3 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-file-signature text-rose-500 mr-1"></i>Thi Đề Thật
+                    </button>
+                </div>
+
+                <!-- SUB-VIEW A & B: QUIZ TỔNG HỢP & TỪ LOẠI / BỊ ĐỘNG -->
+                <div id="subview-quiz" class="flex-1 flex flex-col max-w-3xl w-full mx-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 text-xs shadow-sm">
+                        <div class="flex flex-wrap items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200">
+                            <span class="text-teal-600 dark:text-teal-400"><i class="fa-solid fa-shield-check mr-1"></i>Tiến độ không lặp:</span>
+                            <span id="quiz-progress-text" class="font-mono font-extrabold text-teal-700 dark:text-teal-300">0 / 0 câu đúng</span>
+                            <span id="quiz-retry-badge" class="hidden px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[11px] font-extrabold">🔁 0 câu sai chờ làm lại</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" id="btn-ai-gen-quiz" onclick="generateAIQuestionsForTopic()" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-[11px] shadow-sm transition">
+                                ✨ Tạo thêm câu theo bài
+                            </button>
+                            <button type="button" onclick="resetCurrentQuizProgress()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 font-bold text-[11px] transition">
+                                <i class="fa-solid fa-rotate-right mr-1"></i>Làm lại vòng mới
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="quiz-source-bar" class="flex flex-wrap items-center gap-1.5 mb-3">
+                        <button type="button" onclick="setQuizSource('all')" id="qsrc-all" class="qsrc-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white">Hỗn hợp (Từ + Ngữ pháp)</button>
+                        <button type="button" onclick="setQuizSource('vocab')" id="qsrc-vocab" class="qsrc-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Chỉ Từ vựng</button>
+                        <button type="button" onclick="setQuizSource('grammar')" id="qsrc-grammar" class="qsrc-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Chỉ Từ loại & Thì</button>
+                    </div>
+
+                    <div id="pospassive-filter-bar" class="hidden flex-wrap items-center gap-1.5 mb-3">
+                        <button type="button" onclick="setPosFilter('ALL')" id="posf-ALL" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white">Tất cả (Từ loại + Bị động)</button>
+                        <button type="button" onclick="setPosFilter('POS')" id="posf-POS" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">🧩 Từ trước/sau (Danh/Tính/Trạng/Động)</button>
+                        <button type="button" onclick="setPosFilter('PASSIVE')" id="posf-PASSIVE" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">🔄 Câu Bị Động (Passive)</button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-3">
+                        <div class="bg-white dark:bg-slate-900 p-2.5 sm:p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-500/20 text-teal-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-star"></i></div>
+                            <div>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">Điểm</p>
+                                <p id="quiz-score" class="text-sm sm:text-base font-black text-slate-800 dark:text-white">0</p>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-2.5 sm:p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-xl bg-orange-50 dark:bg-orange-500/20 text-orange-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-fire"></i></div>
+                            <div>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">Chuỗi</p>
+                                <p id="quiz-streak" class="text-sm sm:text-base font-black text-orange-600">0 🔥</p>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-2.5 sm:p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-bullseye"></i></div>
+                            <div>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">Tỷ lệ</p>
+                                <p id="quiz-accuracy" class="text-sm sm:text-base font-black text-slate-800 dark:text-white">100%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 shadow-md border border-slate-200/80 dark:border-slate-800 mb-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <div class="flex items-center gap-1.5">
+                                <span id="quiz-q-type" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Điền từ</span>
+                                <span id="quiz-retry-tag" class="hidden px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[11px] font-extrabold">🔁 Làm lại câu sai</span>
+                            </div>
+                            <span id="quiz-unit-tag" class="text-xs font-semibold text-slate-400">Unit 1: Blood</span>
+                        </div>
+                        <p id="quiz-question-text" class="text-base sm:text-xl font-extrabold text-slate-800 dark:text-white leading-relaxed"></p>
+                        <p id="quiz-clue-hint" class="hidden mt-2.5 px-3 py-2 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-bold text-indigo-800 dark:text-indigo-200"></p>
+                    </div>
+
+                    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mb-3.5"></div>
+
+                    <div id="quiz-feedback" class="hidden rounded-2xl p-4 border transition-all animate-pop">
+                        <div class="flex items-start gap-3">
+                            <div id="quiz-fb-icon" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-white font-bold"></div>
+                            <div class="flex-1">
+                                <h4 id="quiz-fb-title" class="font-extrabold text-sm mb-1"></h4>
+                                <p id="quiz-fb-meaning" class="text-xs font-bold mb-1.5"></p>
+                                <div class="bg-white/80 dark:bg-slate-900/80 rounded-xl p-2.5 text-xs border border-black/5 dark:border-white/10">
+                                    <span class="font-bold text-amber-600"><i class="fa-solid fa-lightbulb mr-1"></i>Mẹo:</span>
+                                    <span id="quiz-fb-tip"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="generateQuizQuestion()" class="mt-3.5 w-full py-3 rounded-xl bg-slate-900 dark:bg-teal-600 text-white font-extrabold text-sm shadow transition min-h-[44px]">
+                            Câu tiếp theo <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SUB-VIEW C: KHOA CẤP CỨU (ER) -->
+                <div id="subview-clinical" class="hidden flex-1 flex flex-col max-w-3xl w-full mx-auto">
+                    <div class="rounded-3xl overflow-hidden border border-red-900/70 bg-slate-950 text-slate-100 shadow-xl">
+                        <div class="flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-red-700 to-red-900">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+                                <span class="font-black tracking-widest text-xs sm:text-sm">EMERGENCY DEPARTMENT</span>
+                            </div>
+                            <div class="text-xs font-mono font-bold flex items-center gap-3"><span>ER-ON CALL</span><span id="er-clock">--:--</span></div>
+                        </div>
+
+                        <div id="er-lobby" class="p-6 sm:p-8 text-center space-y-4">
+                            <div class="w-16 h-16 mx-auto rounded-2xl bg-red-600/20 text-red-400 flex items-center justify-center text-3xl"><i class="fa-solid fa-truck-medical"></i></div>
+                            <h3 class="text-xl font-black tracking-wide">CA TRỰC CẤP CỨU</h3>
+                            <p class="text-sm text-slate-300 max-w-md mx-auto leading-relaxed">Xử trí nhanh ca lâm sàng trong <b class="text-red-400">15 giây</b> dựa trên triệu chứng, nhóm máu, gãy xương và phẫu thuật.</p>
+                            <button type="button" onclick="erStartShift()" class="px-6 py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-sm shadow-lg transition min-h-[46px]"><i class="fa-solid fa-bell mr-1.5"></i>Bắt đầu ca trực</button>
+                        </div>
+
+                        <div id="er-game" class="hidden p-3 sm:p-4 space-y-3">
+                            <div class="flex items-center justify-between text-xs font-bold">
+                                <span id="er-bed" class="text-slate-400">Giường 1/6</span>
+                                <span id="er-saved" class="text-emerald-400">Cứu sống: 0</span>
+                                <span id="er-timer-text" class="font-mono text-red-400">15s</span>
+                            </div>
+                            <div class="rounded-2xl bg-slate-900 border border-slate-700 p-4">
+                                <p id="er-sentence" class="text-base sm:text-lg font-bold leading-relaxed text-white"></p>
+                            </div>
+                            <div id="er-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                            <div id="er-feedback" class="hidden rounded-2xl p-4 border animate-pop"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-VIEW D: THI ĐỀ THẬT CB0110 (50 BỘ ĐỀ: MỖI ĐỀ 50 CÂU CHUẨN) -->
+                <div id="subview-mock" class="hidden space-y-4 w-full">
+                    <!-- Màn hình giao diện chọn 50 bộ đề trước khi thi -->
+                    <div id="mock-lobby" class="max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-lg p-4 sm:p-6 space-y-4">
+                        <div class="text-center space-y-1.5">
+                            <div class="w-12 h-12 mx-auto rounded-2xl bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-300 flex items-center justify-center text-xl shadow-inner">
+                                <i class="fa-solid fa-file-signature"></i>
+                            </div>
+                            <span class="inline-block px-3 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold">50 BỘ ĐỀ CHUẨN CẤU TRÚC CB0110</span>
+                            <h3 class="text-lg sm:text-2xl font-black text-slate-900 dark:text-white">Giao Diện Chọn Đề Thi Thật</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">50 câu/đề (40 đơn × 0.1đ + 10 đọc hiểu × 0.3đ = 7.0đ) · 45 phút · Đọc hiểu không lặp câu hỏi qua các bộ đề</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-700">
+                            <div class="flex items-center gap-1.5 text-xs font-extrabold">
+                                <button type="button" id="mock-filter-all" onclick="setMockSetFilter('all')" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white transition">Tất cả (50)</button>
+                                <button type="button" id="mock-filter-unused" onclick="setMockSetFilter('unused')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">Chưa làm (<span id="mock-unused-count">50</span>)</button>
+                                <button type="button" id="mock-filter-done" onclick="setMockSetFilter('done')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">Đã làm (<span id="mock-done-count">0</span>)</button>
+                            </div>
+                            <button type="button" onclick="startMockExam('auto')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm transition">
+                                <i class="fa-solid fa-shuffle mr-1"></i>Đề ngẫu nhiên chưa làm
+                            </button>
+                        </div>
+
+                        <div id="mock-set-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 max-h-[340px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Màn hình đang làm bài thi (Thanh bộ đếm + hộp xác nhận nộp bài bám dính cùng cụm) -->
+                    <div id="mock-active" class="hidden space-y-3">
+                        <div class="sticky top-[104px] md:top-[116px] z-30 space-y-2">
+                            <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur p-2.5 sm:p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="openMockSetPicker()" class="px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-extrabold text-xs" title="Đổi bộ đề khác">
+                                        <i class="fa-solid fa-list-ol mr-1"></i><span id="mock-toolbar-set-badge">Đề #1</span>
+                                    </button>
+                                    <span class="px-2.5 py-1 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-300 font-mono font-black text-xs sm:text-sm">
+                                        <i class="fa-regular fa-clock mr-1"></i><span id="mock-timer-text">45:00</span>
+                                    </span>
+                                    <span class="text-xs font-extrabold text-slate-600 dark:text-slate-300">
+                                        Đã tô: <span id="mock-answered-count" class="text-teal-600 dark:text-teal-400">0</span>/50
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="jumpToFirstUnansweredMock()" class="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold text-slate-700 dark:text-slate-200">
+                                        Tìm câu chưa tô
+                                    </button>
+                                    <button type="button" onclick="requestSubmitMockExam()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-sm">
+                                        Nộp bài
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Inline Confirm Submit Box đi kèm ngay dưới bộ đếm -->
+                            <div id="mock-submit-confirm" class="hidden p-3 sm:px-4 sm:py-3 rounded-2xl bg-amber-50 dark:bg-amber-950/95 border-2 border-amber-400 shadow-lg flex flex-wrap items-center justify-between gap-2 animate-pop">
+                                <span id="mock-submit-msg" class="text-xs sm:text-sm font-extrabold text-amber-950 dark:text-amber-200">Bạn chắc chắn muốn nộp bài ngay bây giờ?</span>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button type="button" onclick="cancelSubmitMockExam()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold border border-slate-300 dark:border-slate-700">Làm tiếp</button>
+                                    <button type="button" onclick="finishMockExam()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-sm">Xác nhận nộp bài</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Khung 2 cột trên Máy tính / 1 cột tối ưu trên Điện thoại -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start pb-16 lg:pb-0">
+                            <!-- CỘT TRÁI: TỜ ĐỀ THI CHUẨN -->
+                            <div class="mock-desktop-main lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-300 dark:border-slate-700 shadow-md p-3.5 sm:p-6 space-y-4">
+                                <div class="border-b-2 border-slate-800 dark:border-slate-600 pb-3 text-center space-y-1">
+                                    <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
+                                        <span>ĐH Y DƯỢC CẦN THƠ · BM NGOẠI NGỮ</span>
+                                        <span id="mock-paper-code" class="px-2 py-0.5 border border-slate-400 dark:border-slate-600 rounded font-mono text-slate-800 dark:text-slate-200">BỘ ĐỀ #1 · MÃ ĐỀ: 101</span>
+                                    </div>
+                                    <h3 class="text-sm sm:text-lg font-black uppercase tracking-wide text-slate-900 dark:text-white pt-0.5">
+                                        ĐỀ THI CB0110 · ANH VĂN CHUYÊN NGÀNH I
+                                    </h3>
+                                    <p class="text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300">
+                                        45 phút · 50 câu (40 câu đơn × 0.1đ + 10 câu đọc hiểu nhóm × 0.3đ = 7.0đ)
+                                    </p>
+                                </div>
+
+                                <div id="mock-paper-body" class="space-y-4"></div>
+                            </div>
+
+                            <!-- CỘT PHẢI: PHIẾU TÔ TRẢ LỜI TRẮC NGHIỆM (MÁY TÍNH) -->
+                            <div class="mock-desktop-aside hidden lg:block lg:col-span-4 lg:sticky lg:top-[168px] bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-300 dark:border-slate-700 p-4 shadow-md space-y-3">
+                                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+                                    <span class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">
+                                        <i class="fa-solid fa-table-cells text-teal-600 mr-1"></i>Phiếu Trả Lời (50 Câu)
+                                    </span>
+                                    <span class="text-[11px] font-bold text-slate-400">Chạm số để chuyển</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2.5 text-[10px] font-bold text-slate-500">
+                                    <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-teal-600 inline-block"></i>Đã tô</span>
+                                    <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></i>Đánh dấu</span>
+                                    <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm ring-1 ring-indigo-500 bg-indigo-50 dark:bg-indigo-950 inline-block"></i>Câu 0.3đ</span>
+                                </div>
+                                <div id="mock-sheet-grid" class="grid grid-cols-5 gap-1.5 max-h-[52vh] overflow-y-auto pr-0.5"></div>
+                                <button type="button" onclick="requestSubmitMockExam()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow transition">
+                                    <i class="fa-solid fa-paper-plane mr-1"></i>Hoàn thành & Nộp bài
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- THANH ĐIỀU HƯỚNG NGÓN CÁI DÀNH RIÊNG CHO MOBILE KHI THI -->
+                        <div id="mock-mobile-dock" class="mock-mobile-dock-bar lg:hidden fixed bottom-[58px] inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-2.5 py-2 shadow-[0_-6px_20px_rgba(0,0,0,0.08)]">
+                            <div class="grid grid-cols-3 gap-2 max-w-md mx-auto">
+                                <button type="button" onclick="prevMockQuestion()" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-extrabold text-xs text-slate-700 dark:text-slate-200">
+                                    <i class="fa-solid fa-chevron-left mr-1"></i>Trước
+                                </button>
+                                <button type="button" onclick="toggleMockMobileSheet()" class="py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-black text-xs">
+                                    <i class="fa-solid fa-grip mr-1"></i><span id="mock-dock-label">Câu 1 / 50</span>
+                                </button>
+                                <button type="button" onclick="nextMockQuestion()" class="py-2 rounded-xl bg-teal-600 text-white font-extrabold text-xs">
+                                    Tiếp<i class="fa-solid fa-chevron-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- NGĂN KÉO PHIẾU TÔ 50 CÂU TRÊN ĐIỆN THOẠI -->
+                        <div id="mock-mobile-sheet-drawer" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end justify-center p-2.5">
+                            <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-3.5 sm:p-4 space-y-2.5 shadow-2xl border border-slate-200 dark:border-slate-700 max-h-[86vh] flex flex-col">
+                                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2 shrink-0">
+                                    <div class="min-w-0 pr-2">
+                                        <h4 class="font-black text-sm text-slate-900 dark:text-white">Phiếu Tô Trả Lời (50 Câu)</h4>
+                                        <p class="text-[11px] text-slate-500">Chạm số câu để chuyển nhanh · Nền tím là câu đọc hiểu 0.3đ</p>
+                                    </div>
+                                    <button type="button" onclick="toggleMockMobileSheet(false)" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                                <div id="mock-mobile-sheet-grid" class="grid grid-cols-5 gap-1.5 overflow-y-auto py-1 flex-1 min-h-0"></div>
+                                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-slate-800 shrink-0">
+                                    <button type="button" onclick="toggleMockMobileSheet(false); jumpToFirstUnansweredMock();" class="py-2.5 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold truncate">Tìm câu trống</button>
+                                    <button type="button" onclick="toggleMockMobileSheet(false); requestSubmitMockExam();" class="py-2.5 px-2 rounded-xl bg-teal-600 text-white text-xs font-black truncate">Nộp Bài Thi Ngay</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Màn hình kết quả thi -->
+                    <div id="mock-result" class="hidden max-w-3xl mx-auto space-y-4">
+                        <div class="bg-white dark:bg-slate-900 rounded-3xl border-2 border-teal-500/40 shadow-xl p-6 text-center space-y-3">
+                            <span class="px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-xs font-extrabold">KẾT QUẢ BÀI THI CB0110</span>
+                            <div class="text-4xl sm:text-5xl font-black text-teal-600 dark:text-teal-400">
+                                <span id="mock-score-7">0.0</span> <span class="text-lg text-slate-400">/ 7.0 điểm</span>
+                            </div>
+                            <p class="text-sm font-bold text-slate-600 dark:text-slate-300">
+                                Quy đổi thang 10: <span id="mock-score-10" class="text-indigo-600 dark:text-indigo-400 font-black">0.00 / 10</span> · Xếp loại: <span id="mock-grade-label" class="font-black text-emerald-600">---</span>
+                            </p>
+                            <div class="grid grid-cols-2 gap-2 max-w-sm mx-auto pt-2 text-xs font-bold">
+                                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">Câu đơn (0.1đ): <span id="mock-single-correct" class="font-black text-teal-600">0/40</span></div>
+                                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">Đọc hiểu (0.3đ): <span id="mock-group-correct" class="font-black text-indigo-600">0/10</span></div>
+                            </div>
+                            <div class="pt-2">
+                                <button type="button" onclick="startMockExam('auto')" class="px-5 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-sm shadow">
+                                    <i class="fa-solid fa-rotate-right mr-1.5"></i>Thi Bộ Đề Tiếp Theo
+                                </button>
+                                <button type="button" onclick="openMockSetPicker()" class="ml-2 px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-black text-sm border border-slate-300 dark:border-slate-700">
+                                    <i class="fa-solid fa-list-ol mr-1.5"></i>Chọn Đề Khác
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="mock-review-list" class="space-y-3"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- MODE 5: SỔ TAY & BẪY Y KHOA                               -->
+            <!-- ========================================================= -->
+            <section id="view-cheatsheet" class="mode-view hidden flex-1 max-w-4xl w-full mx-auto space-y-4">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h2 class="text-base sm:text-lg font-black">📒 Sổ Tay Từ Vựng & Mẹo Bẫy Thi CB0110</h2>
+                        <input type="text" id="cheatsheet-search" oninput="renderCheatSheet()" placeholder="Tìm từ vựng hoặc nghĩa..." class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+                    </div>
+                    <div id="cheatsheet-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal Thêm từ mới -->
+    <div id="add-word-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-5 space-y-3 border border-slate-200 dark:border-slate-700 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base">✨ Thêm Từ Vựng Cá Nhân</h3>
+                <button type="button" onclick="closeAddWordModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input type="text" id="custom-en" placeholder="Thuật ngữ tiếng Anh (VD: bradycardia)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <input type="text" id="custom-vi" placeholder="Nghĩa tiếng Việt (VD: Nhịp tim chậm)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <select id="custom-unit" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                <option value="1">🩸 Blood</option>
+                <option value="2">🦴 Bones</option>
+                <option value="3">🧰 Hospital equipment</option>
+                <option value="7">🌬️ Respiratory system</option>
+                <option value="8">❤️ Circulatory system</option>
+                <option value="9">🍽️ Digestive system</option>
+                <option value="12">🩺 Nursing</option>
+                <option value="15">🔪 Surgery</option>
+                <option value="b2_1">🏥 Hospital departments</option>
+            </select>
+            <button type="button" onclick="saveCustomWord()" class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black text-sm">Lưu từ vựng</button>
+        </div>
+    </div>
+
+    <!-- Modal Đồng bộ / Sao lưu -->
+    <div id="cloud-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-5 space-y-3 border border-slate-200 dark:border-slate-700 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base">☁️ Sao Lưu & Khôi Phục Tiến Độ</h3>
+                <button type="button" onclick="closeCloudModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-500">Sao chép mã dưới đây để lưu hoặc chuyển tiến trình học tập.</p>
+            <textarea id="sync-code-area" rows="4" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-[11px] border border-slate-200 dark:border-slate-700"></textarea>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="copySyncCode()" class="py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">Sao chép mã</button>
+                <button type="button" onclick="importSyncCode()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">Khôi phục</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl bg-slate-900/95 text-white text-xs font-extrabold shadow-xl border border-slate-700"></div>
+
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. KHO TỪ VỰNG CHUYÊN NGÀNH Y KHOA CHUẨN (CB0110)
+        // ---------------------------------------------------------------------
+        const VOCAB_BANK = [
+            { id: 'u1_1', unit: '1', unitName: 'Blood', word: 'transfusion', meaning: 'sự truyền máu', enDef: 'The process of transferring blood or blood products into a person\'s body.', tip: 'Dấu hiệu: "needs a(n) transfusion" + "bleed to death".', quizPrompt: 'This man needs a(n) _______ now or he\'ll bleed to death.' },
+            { id: 'u1_2', unit: '1', unitName: 'Blood', word: 'plasma', meaning: 'huyết tương', enDef: 'The yellowish liquid component of blood in which blood cells are suspended.', tip: 'Dấu hiệu: "sample of plasma" + "on-site labs".', quizPrompt: 'On-site labs analyze each sample of _______ to ensure safe blood.' },
+            { id: 'u1_3', unit: '1', unitName: 'Blood', word: 'universal donor', meaning: 'người cho máu phổ thông (nhóm O)', enDef: 'A person whose blood can be safely transfused into any recipient.', tip: 'Nhóm máu O cho được mọi người.', quizPrompt: 'The blood bank encourages every _______ to donate as often as possible.' },
+            { id: 'u1_4', unit: '1', unitName: 'Blood', word: 'compatible', meaning: 'tương thích nhóm máu', enDef: 'Able to be used together safely without adverse reaction.', tip: 'Đi kèm giới từ "with" (compatible with).', quizPrompt: 'The hospital does not have any blood that is _______ with the patient\'s blood.' },
+            { id: 'u1_5', unit: '1', unitName: 'Blood', word: 'coagulant', meaning: 'chất làm đông máu', enDef: 'A substance that promotes blood clotting.', tip: 'Trái nghĩa với anticoagulant (chống đông).', quizPrompt: 'The doctor gave the patient a _______ to help stop the bleeding.' },
+            { id: 'u1_6', unit: '1', unitName: 'Blood', word: 'hemostasis', meaning: 'sự cầm máu', enDef: 'Controlling or stopping the flow of blood.', tip: 'hemo- (máu) + -stasis (giữ đứng yên).', quizPrompt: '_______ means controlling or stopping the flow of blood.' },
+
+            { id: 'u2_1', unit: '2', unitName: 'Bones', word: 'compound fracture', meaning: 'gãy xương hở', enDef: 'A fracture in which bone fragments break through the skin.', tip: 'Xương đâm xuyên qua da.', quizPrompt: 'A _______ fracture occurs when a broken bone protrudes through the skin.' },
+            { id: 'u2_2', unit: '2', unitName: 'Bones', word: 'greenstick fracture', meaning: 'gãy cành tươi', enDef: 'An incomplete fracture of a young, soft bone in children.', tip: 'Xương mềm của trẻ bị cong và nứt một bên.', quizPrompt: 'The child\'s soft bone bent and cracked on one side: it is a _______ fracture.' },
+            { id: 'u2_3', unit: '2', unitName: 'Bones', word: 'displaced fracture', meaning: 'gãy di lệch', enDef: 'A fracture where bone ends are out of normal alignment.', tip: 'Cần nắn chỉnh lại xương (be reset / realigned).', quizPrompt: 'Displaced fractures require that the bone _______ before it can heal.' },
+            { id: 'u2_4', unit: '2', unitName: 'Bones', word: 'comminuted fracture', meaning: 'gãy vụn / vỡ nhiều mảnh', enDef: 'A fracture in which the bone shatters into several pieces.', tip: 'Vỡ thành nhiều mảnh nhỏ.', quizPrompt: 'The femur shattered into many pieces: the X-ray shows a _______ fracture.' },
+            { id: 'u2_5', unit: '2', unitName: 'Bones', word: 'yellow marrow', meaning: 'tủy xương vàng', enDef: 'Fatty marrow that replaces red marrow with age.', tip: 'Trẻ em có nhiều tủy đỏ; lớn lên chuyển thành tủy vàng.', quizPrompt: 'Red marrow is plentiful in young children but is replaced by _______.' },
+            { id: 'u2_6', unit: '2', unitName: 'Bones', word: 'ulna', meaning: 'xương trụ', enDef: 'One of the two long bones in the forearm alongside the radius.', tip: 'Radius & Ulna = xương cẳng tay.', quizPrompt: 'The humerus makes up the upper arm. The radius and _______ connect it to the hand.' },
+
+            { id: 'u3_1', unit: '3', unitName: 'Hospital equipment', word: 'sharps container', meaning: 'hộp đựng vật sắc nhọn', enDef: 'A hard, puncture-resistant container for used needles and blades.', tip: 'Bỏ kim tiêm, lưỡi dao mổ đã dùng vào đây.', quizPrompt: 'Used syringes and needles must be disposed of in a _______.' },
+            { id: 'u3_2', unit: '3', unitName: 'Hospital equipment', word: 'pressure mattress', meaning: 'đệm chống loét', enDef: 'A specialized mattress that prevents pressure ulcers in bedridden patients.', tip: 'Dùng cho bệnh nhân nằm lâu.', quizPrompt: 'A _______ helps prevent bedsores in patients who stay in bed for long periods.' },
+            { id: 'u3_3', unit: '3', unitName: 'Hospital equipment', word: 'stretcher', meaning: 'cáng cứu thương', enDef: 'A wheeled device used to transport patients who cannot sit up.', tip: 'Dùng cho bệnh nhân không thể ngồi dậy.', quizPrompt: 'We use _______ for patients who can\'t sit up.' },
+            { id: 'u3_4', unit: '3', unitName: 'Hospital equipment', word: 'suture', meaning: 'chỉ / mũi khâu phẫu thuật', enDef: 'Material or stitches used to close a wound or surgical incision.', tip: 'Dùng để khâu đóng vết thương.', quizPrompt: 'The nurse used _______ to close the wound.' },
+            { id: 'u3_5', unit: '3', unitName: 'Hospital equipment', word: 'gauze', meaning: 'gạc y tế', enDef: 'A thin woven fabric used for dressing wounds.', tip: 'Băng gạc chăm sóc vết thương.', quizPrompt: 'Nurses apply sterile _______ over cleaned wounds.' },
+            { id: 'u3_6', unit: '3', unitName: 'Hospital equipment', word: 'forceps', meaning: 'kẹp phẫu thuật', enDef: 'A hinged instrument used for grasping and holding tissues.', tip: 'Dụng cụ kẹp giữ mô trong phòng mổ.', quizPrompt: 'In the operating theatre, the surgeon held tissues with sterile _______.' },
+
+            { id: 'u7_1', unit: '7', unitName: 'Respiratory system', word: 'asthma', meaning: 'bệnh hen suyễn', enDef: 'A chronic respiratory condition with airway inflammation and narrowing.', tip: 'Điều trị bằng thuốc hít (inhaler).', quizPrompt: '_______ is a chronic lung disease involving inflammation of the bronchial tubes.' },
+            { id: 'u7_2', unit: '7', unitName: 'Respiratory system', word: 'emphysema', meaning: 'khí phế thũng', enDef: 'A chronic lung condition marked by damage to the alveoli.', tip: 'Phá hủy các phế nang (air sacs).', quizPrompt: 'The disease in which the lungs\' air sacs are damaged, leading to difficulty breathing, is _______.' },
+            { id: 'u7_3', unit: '7', unitName: 'Respiratory system', word: 'bronchioles', meaning: 'các tiểu phế quản', enDef: 'Small branches of the bronchial airways in the lungs.', tip: 'Thuốc giãn phế quản làm giãn các tiểu phế quản.', quizPrompt: 'A bronchodilator is inhaled to expand the _______.' },
+            { id: 'u7_4', unit: '7', unitName: 'Respiratory system', word: 'pulmonologist', meaning: 'bác sĩ chuyên khoa Hô hấp', enDef: 'A physician specializing in diseases of the lungs and respiratory tract.', tip: 'Khó thở và ho kéo dài -> khám pulmonologist.', quizPrompt: 'My father has chronic shortness of breath and persistent coughing; he should see a _______.' },
+            { id: 'u7_5', unit: '7', unitName: 'Respiratory system', word: 'alveoli', meaning: 'các phế nang', enDef: 'Tiny air sacs in the lungs where gas exchange occurs.', tip: 'Nơi trao đổi oxy và CO2.', quizPrompt: 'Gas exchange takes place across the thin walls of the _______.' },
+            { id: 'u7_6', unit: '7', unitName: 'Respiratory system', word: 'inhale', meaning: 'hít vào', enDef: 'To draw air or vapor into the lungs.', tip: 'Trái nghĩa với exhale (thở ra).', quizPrompt: 'Patients with asthma often _______ medication through an inhaler.' },
+
+            { id: 'u8_1', unit: '8', unitName: 'Circulatory system', word: 'inferior vena cava', meaning: 'tĩnh mạch chủ dưới', enDef: 'Large vein carrying deoxygenated blood from the lower body to the heart.', tip: 'Đưa máu từ phần dưới cơ thể về tim.', quizPrompt: 'Which blood vessel brings blood back to the heart from the lower part of the body? _______' },
+            { id: 'u8_2', unit: '8', unitName: 'Circulatory system', word: 'capillaries', meaning: 'mao mạch', enDef: 'Tiny blood vessels where oxygen and nutrients exchange with tissues.', tip: 'Nơi trao đổi chất giữa máu và mô.', quizPrompt: 'Blood vessels where the exchange of oxygen and nutrients occurs between blood and tissues are called _______.' },
+            { id: 'u8_3', unit: '8', unitName: 'Circulatory system', word: 'stroke', meaning: 'đột quỵ', enDef: 'Brain cell damage caused by interrupted blood supply to the brain.', tip: 'Tắc nghẽn dòng máu lên não.', quizPrompt: '_______ is a condition where blood flow to the brain is blocked and brain cells die.' },
+            { id: 'u8_4', unit: '8', unitName: 'Circulatory system', word: 'septal defect', meaning: 'dị tật vách ngăn tim', enDef: 'An opening or defect in the wall separating heart chambers.', tip: 'Da tím tái ở trẻ sơ sinh gợi ý dị tật vách ngăn tim.', quizPrompt: 'Bluish skin in a newborn helped the doctor diagnose a _______ defect in the heart.' },
+            { id: 'u8_5', unit: '8', unitName: 'Circulatory system', word: 'aorta', meaning: 'động mạch chủ', enDef: 'Main artery carrying oxygen-rich blood from the heart to the body.', tip: 'Động mạch lớn nhất cơ thể.', quizPrompt: 'Oxygenated blood leaves the left ventricle through the _______.' },
+            { id: 'u8_6', unit: '8', unitName: 'Circulatory system', word: 'atherosclerosis', meaning: 'xơ vữa động mạch', enDef: 'Plaque buildup inside arterial walls narrowing blood flow.', tip: 'Gây hẹp lòng động mạch.', quizPrompt: '_______ narrows arteries due to fatty plaque buildup.' },
+
+            { id: 'u9_1', unit: '9', unitName: 'Digestive system', word: 'cholera', meaning: 'bệnh tả', enDef: 'An acute diarrheal illness causing clear, watery, mucoid stools.', tip: 'Phân lỏng, nhiều nước, nhầy trong.', quizPrompt: 'Stools are clear, watery, and mucoid; the most likely condition is _______.' },
+            { id: 'u9_2', unit: '9', unitName: 'Digestive system', word: 'cecum', meaning: 'manh tràng', enDef: 'The first part of the large intestine where the appendix attaches.', tip: 'Đoạn đầu tiên của đại tràng.', quizPrompt: 'The first portion of the colon is the _______.' },
+            { id: 'u9_3', unit: '9', unitName: 'Digestive system', word: 'bowel incontinence', meaning: 'đại tiện không tự chủ', enDef: 'Inability to control bowel movements.', tip: 'Mất kiểm soát đại tiện.', quizPrompt: 'The inability to control the excretion of feces is called _______.' },
+            { id: 'u9_4', unit: '9', unitName: 'Digestive system', word: 'jaundice', meaning: 'vàng da', enDef: 'Yellowing of the skin and sclera due to elevated bilirubin.', tip: 'Liên quan gan mật; tetanus không phải bệnh tiêu hóa.', quizPrompt: '_______ is a common sign of liver or bile duct disorder.' },
+            { id: 'u9_5', unit: '9', unitName: 'Digestive system', word: 'duodenum', meaning: 'tá tràng', enDef: 'The first section of the small intestine.', tip: 'Đoạn đầu tiên của ruột non (không phải đoạn giữa).', quizPrompt: 'The _______ is the first section of the small intestine.' },
+            { id: 'u9_6', unit: '9', unitName: 'Digestive system', word: 'cystic duct', meaning: 'ống túi mật', enDef: 'The duct leading to and from the gallbladder.', tip: 'Dẫn mật ra/vào túi mật.', quizPrompt: 'The _______ carries bile from and to the gallbladder.' },
+
+            { id: 'u12_1', unit: '12', unitName: 'Nursing', word: 'LPN', meaning: 'điều dưỡng thực hành (Licensed Practical Nurse)', enDef: 'A licensed nurse providing basic care under RN or physician supervision.', tip: 'Yêu cầu tốt nghiệp THPT + chứng chỉ hành nghề.', quizPrompt: 'An _______ works under supervision and needs a high school diploma plus a license.' },
+            { id: 'u12_2', unit: '12', unitName: 'Nursing', word: 'RN', meaning: 'điều dưỡng đã đăng ký (Registered Nurse)', enDef: 'A licensed nurse who plans care and gives IV meds, but does not diagnose.', tip: 'RN không tự ý chẩn đoán bệnh độc lập.', quizPrompt: 'An _______ can administer IV therapy but cannot independently diagnose diseases.' },
+            { id: 'u12_3', unit: '12', unitName: 'Nursing', word: 'NP', meaning: 'điều dưỡng hành nghề cao cấp (Nurse Practitioner)', enDef: 'An advanced nurse who can diagnose illnesses and prescribe treatments.', tip: 'Khác LPN/RN ở quyền chẩn đoán và kê đơn.', quizPrompt: 'A Nurse _______ can diagnose conditions and prescribe medications.' },
+            { id: 'u12_4', unit: '12', unitName: 'Nursing', word: 'respiratory therapist', meaning: 'chuyên viên trị liệu hô hấp', enDef: 'A specialist treating breathing and lung disorders.', tip: 'Hỗ trợ trẻ sinh non có phổi chưa phát triển.', quizPrompt: 'A _______ may treat premature babies with underdeveloped lungs.' },
+
+            { id: 'u15_1', unit: '15', unitName: 'Surgery', word: 'partial colectomy', meaning: 'cắt một phần đại tràng', enDef: 'Surgical removal of a portion of the large intestine.', tip: 'colectomy = cắt đại tràng.', quizPrompt: 'A _______ is removing part of the large intestine.' },
+            { id: 'u15_2', unit: '15', unitName: 'Surgery', word: 'rhinoplasty', meaning: 'phẫu thuật tạo hình / sửa mũi', enDef: 'Surgical repair or reshaping of the nose.', tip: 'rhin/o = mũi; -plasty = tạo hình.', quizPrompt: '_______ is a procedure where the nose is repaired.' },
+            { id: 'u15_3', unit: '15', unitName: 'Surgery', word: 'cesarean section', meaning: 'phẫu thuật mổ lấy thai', enDef: 'Surgical delivery of a baby through incisions in the abdomen and uterus.', tip: 'Obstetricians thực hiện cesarean sections.', quizPrompt: 'Obstetricians perform _______ while gynecologists remove uterine tumors.' },
+            { id: 'u15_4', unit: '15', unitName: 'Surgery', word: 'appendectomy', meaning: 'phẫu thuật cắt ruột thừa', enDef: 'Surgical removal of the appendix.', tip: 'append/o = ruột thừa; -ectomy = cắt bỏ.', quizPrompt: 'Acute appendicitis is treated with an _______.' },
+
+            { id: 'ub2_1', unit: 'b2_1', unitName: 'Hospital departments', word: 'radiology', meaning: 'khoa chẩn đoán hình ảnh', enDef: 'Medical specialty using X-rays, CT, and MRI for diagnosis.', tip: 'Chụp X-quang và CT.', quizPrompt: 'Patients have X-rays and CT scans done in _______.' },
+            { id: 'ub2_2', unit: 'b2_1', unitName: 'Hospital departments', word: 'pharmacy', meaning: 'khoa dược / nhà thuốc', enDef: 'Department where medications are prepared and dispensed.', tip: 'Nhận thuốc theo đơn.', quizPrompt: 'Patients pick up their prescribed drugs at the _______.' },
+            { id: 'ub2_3', unit: 'b2_1', unitName: 'Hospital departments', word: 'cardiology', meaning: 'khoa tim mạch', enDef: 'Specialty focusing on heart and blood vessel disorders.', tip: 'Bệnh lý tim mạch.', quizPrompt: 'Patients with chest pain or heart failure are referred to _______.' },
+            { id: 'ub2_4', unit: 'b2_1', unitName: 'Hospital departments', word: 'orthopedics', meaning: 'khoa chấn thương chỉnh hình', enDef: 'Specialty dealing with bones, joints, and musculoskeletal injuries.', tip: 'Gãy xương, bệnh khớp.', quizPrompt: 'Fractures and joint disorders are treated in _______.' }
+        ];
+
+        // ---------------------------------------------------------------------
+        // 2. NGÂN HÀNG TỪ LOẠI & CÂU BỊ ĐỘNG (POS & PASSIVE)
+        // ---------------------------------------------------------------------
+        let POS_PASSIVE_BANK = [
+            { id: 'pp_1', category: 'POS', unit: '1', unitName: 'Blood', quizType: 'Nhận biết Tính từ (Adj)', clueHint: '🔍 Sau động từ to-be "is" và trước giới từ "with" → cần Tính từ.', quizPrompt: 'The hospital does not have any blood that is _______ with the patient’s blood.', word: 'compatible (Tính từ)', meaning: 'tương thích (Tính từ đứng sau "is" và đi kèm giới từ "with").', tip: 'Cấu trúc "be compatible with" (tương thích với).', distractors: ['compatibility (Danh từ)', 'compatibly (Trạng từ)', 'compatibles (Sai dạng)'] },
+            { id: 'pp_2', category: 'PASSIVE', unit: '3', unitName: 'Hospital equipment', quizType: 'Câu Bị Động với Must', clueHint: '🔍 Chủ ngữ vật "Used syringes" + "must" → Bị động: be + V3/ed.', quizPrompt: 'Used syringes and needles must _______ in a hard sharps container.', word: 'be disposed of (Bị động)', meaning: 'phải được hủy bỏ (Bị động: must + be + V3/ed).', tip: 'Kim tiêm không tự hủy được → dùng bị động "be disposed of".', distractors: ['dispose of (Chủ động)', 'disposing of (V-ing)', 'disposal (Danh từ)'] },
+            { id: 'pp_3', category: 'POS', unit: '7', unitName: 'Respiratory system', quizType: 'Nhận biết Tính từ (Adj)', clueHint: '🔍 Đứng trước danh từ "tubes" để phân loại giải phẫu → cần Tính từ (-al).', quizPrompt: 'Asthma causes chronic inflammation of the _______ tubes.', word: 'bronchial (Tính từ -al)', meaning: 'thuộc phế quản (Tính từ đuôi -al đứng trước danh từ "tubes").', tip: 'Đuôi -al là dấu hiệu đặc trưng của Tính từ.', distractors: ['bronchus (Danh từ)', 'bronchitis (Bệnh viêm)', 'bronchi (Số nhiều)'] },
+            { id: 'pp_4', category: 'PASSIVE', unit: '15', unitName: 'Surgery', quizType: 'Câu Bị Động Hiện Tại Đơn', clueHint: '🔍 Chủ ngữ vật "All surgical instruments" + "before surgery" → Bị động: are + V3/ed.', quizPrompt: 'All surgical instruments _______ thoroughly before every operation.', word: 'are sterilized (Bị động)', meaning: 'được tiệt trùng (Bị động Hiện tại đơn: are + V3/ed).', tip: 'Dụng cụ phẫu thuật được nhân viên tiệt trùng → dùng bị động.', distractors: ['sterilize (Chủ động)', 'sterilizing (V-ing)', 'sterilization (Danh từ)'] },
+            { id: 'pp_5', category: 'POS', unit: '12', unitName: 'Nursing', quizType: 'Nhận biết Trạng từ (Adv)', clueHint: '🔍 Đứng ngay sau động từ bị động "are administered" → cần Trạng từ (-ly).', quizPrompt: 'Oral medications are typically administered _______ for mild infections.', word: 'orally (Trạng từ -ly)', meaning: 'qua đường uống (Trạng từ đuôi -ly bổ nghĩa động từ).', tip: 'Bổ nghĩa cho động từ thường luôn dùng Trạng từ đuôi -ly.', distractors: ['oral (Tính từ)', 'orality (Danh từ)', 'orals (Danh từ số nhiều)'] },
+            { id: 'pp_6', category: 'PASSIVE', unit: '2', unitName: 'Bones', quizType: 'Bẫy Giả Định Bị Động', clueHint: '🔍 Sau "require that + S" dùng thức giả định bị động: be + V3/ed (không chia is).', quizPrompt: 'Displaced fractures require that the bone _______ before it can heal.', word: 'be reset (Bị động giả định)', meaning: 'được nắn chỉnh lại (Thức giả định bị động sau require that).', tip: 'Sau "require that" giữ nguyên "be + V3/ed", tuyệt đối không chia "is".', distractors: ['is reset (Sai chia thì)', 'resets (Chủ động)', 'resetting (V-ing)'] },
+            { id: 'pp_7', category: 'POS', unit: '15', unitName: 'Surgery', quizType: 'Nhận biết Danh từ (N)', clueHint: '🔍 Đứng sau mạo từ "a" và tính từ "small" → cần Danh từ đếm được (-sion).', quizPrompt: 'The surgeon made a small _______ above the appendix.', word: 'incision (Danh từ -sion)', meaning: 'vết rạch mổ (Danh từ đuôi -sion đứng sau "a small").', tip: 'Sau mạo từ "a/an/the" + tính từ luôn là Danh từ.', distractors: ['incise (Động từ)', 'incisive (Tính từ)', 'incising (V-ing)'] },
+            { id: 'pp_8', category: 'PASSIVE', unit: '9', unitName: 'Digestive system', quizType: 'Câu Bị Động Tiếp Diễn', clueHint: '🔍 Sau "While the camera is being" → cần Phân từ 2 (V3/ed) tạo bị động tiếp diễn.', quizPrompt: 'While the fiber-optic camera is being _______, the doctor checks the colon.', word: 'withdrawn (V3 bị động)', meaning: 'được rút ra (Bị động hiện tại tiếp diễn: is being + V3).', tip: 'Cấu trúc bị động tiếp diễn: am/is/are + being + V3/ed.', distractors: ['withdraw (Nguyên mẫu)', 'withdrawing (Chủ động)', 'withdrawal (Danh từ)'] }
+        ];
+
+        // ---------------------------------------------------------------------
+        // 3. NGÂN HÀNG 50 BỘ ĐỀ CB0110 (MỖI ĐỀ 50 CÂU: 40 ĐƠN + 10 ĐỌC HIỂU KHÔNG LẶP)
+        // ---------------------------------------------------------------------
+        const READING_TOPICS_BASE = [
+            {
+                id: 'rt_skeletal',
+                type: 'MCQ',
+                topic: 'Skeletal Trauma & Fracture Types',
+                text: `In medical terminology, a fracture refers to a break in the continuity of a bone, frequently resulting from high-impact trauma, falls, or repetitive stress. Clinicians classify fractures based on bone alignment, skin integrity, and pattern of breakage. In a closed fracture, the overlying skin remains intact, whereas an open or compound fracture occurs when bone fragments pierce through the skin, elevating the risk of osteomyelitis. In pediatric patients whose bones contain higher proportions of flexible collagen, a greenstick fracture may develop when the bone bends and cracks partially without snapping completely. By contrast, a comminuted fracture shatters the bone into multiple fragments and commonly requires surgical reduction and internal fixation to restore proper anatomical alignment.`,
+                facts: [
+                    { q: 'Why does an open or compound fracture carry a higher infection risk than a closed fracture?', options: ['Bone fragments break through the skin, exposing deep tissue.', 'It only occurs in elderly patients with osteoporosis.', 'It never involves damage to surrounding blood vessels.', 'It heals without needing any medical intervention.'], answer: 'Bone fragments break through the skin, exposing deep tissue.', explain: 'Gãy xương hở làm đầu xương đâm xuyên qua da nên dễ nhiễm trùng (osteomyelitis).' },
+                    { q: 'Which anatomical feature makes greenstick fractures more characteristic of children?', options: ['More flexible bone structure in growing children', 'Complete calcification of the diaphysis', 'Absence of periosteum around long bones', 'Fusion of the epiphyseal plates'], answer: 'More flexible bone structure in growing children', explain: 'Xương trẻ em mềm dẻo hơn nên dễ cong và nứt một phần (greenstick fracture).' },
+                    { q: 'What defines a comminuted fracture according to the passage?', options: ['A bone broken into several pieces', 'A hairline crack caused only by mild fatigue', 'A fracture limited strictly to the vertebrae', 'A dislocation of a joint without a bone break'], answer: 'A bone broken into several pieces', explain: 'Comminuted fracture là gãy vụn, vỡ thành nhiều mảnh nhỏ.' },
+                    { q: 'What treatment may be required to restore alignment in a comminuted fracture?', options: ['Surgical reduction and internal fixation', 'Oral antibiotics alone', 'Eye irrigation and patching', 'Bronchodilator inhalation'], answer: 'Surgical reduction and internal fixation', explain: 'Cần nắn chỉnh phẫu thuật và cố định bên trong (surgical reduction and internal fixation).' },
+                    { q: 'What is the general medical meaning of a fracture in the passage?', options: ['A break in the continuity of a bone', 'Inflammation of a synovial membrane', 'Narrowing of a coronary artery', 'Accumulation of bile in the gallbladder'], answer: 'A break in the continuity of a bone', explain: 'Fracture là sự gián đoạn/gãy của xương.' }
+                ]
+            },
+            {
+                id: 'rt_respiratory',
+                type: 'MCQ',
+                topic: 'Pulmonary Ventilation & Airway Disorders',
+                text: `The respiratory system supplies oxygen to the bloodstream and eliminates carbon dioxide through ventilation and alveolar gas exchange. During inspiration, air travels through the pharynx, larynx, and trachea into the bronchi and progressively smaller bronchioles, ending in clusters of thin-walled alveoli surrounded by pulmonary capillaries. Chronic obstructive pulmonary disease (COPD)—encompassing conditions such as chronic bronchitis and emphysema—causes persistent airflow limitation. In asthma, airway inflammation and bronchospasm narrow bronchial passages, often causing dyspnea and wheezing that are relieved with bronchodilators and inhaled corticosteroids.`,
+                facts: [
+                    { q: 'Where does gas exchange between air and blood occur in the lungs?', options: ['Across thin-walled alveoli and surrounding capillaries', 'Inside the outer ear canal', 'Within the stomach lumen', 'Along the tibial shaft'], answer: 'Across thin-walled alveoli and surrounding capillaries', explain: 'Trao đổi khí diễn ra giữa các phế nang (alveoli) và mao mạch bao quanh.' },
+                    { q: 'What is a hallmark of chronic obstructive pulmonary disease (COPD)?', options: ['Persistent airflow limitation', 'Instantaneous bone fusion', 'Excessive bile secretion in the stomach', 'Complete absence of lung tissue'], answer: 'Persistent airflow limitation', explain: 'COPD đặc trưng bởi giới hạn luồng khí dai dẳng (persistent airflow limitation).' },
+                    { q: 'Which symptoms are commonly associated with asthma in the passage?', options: ['Dyspnea and wheezing', 'Double vision and tinnitus', 'Plantar warts and calluses', 'Constipation and hemorrhoids'], answer: 'Dyspnea and wheezing', explain: 'Hen suyễn gây khó thở (dyspnea) và thở khò khè (wheezing).' },
+                    { q: 'Which medications are mentioned to help relieve airway narrowing in asthma?', options: ['Bronchodilators and inhaled corticosteroids', 'Antacids and laxatives', 'Eye drops and ear wax softeners', 'Anticoagulants and thrombolytics'], answer: 'Bronchodilators and inhaled corticosteroids', explain: 'Thuốc giãn phế quản và corticosteroid dạng hít giúp giảm co thắt/viêm đường thở.' },
+                    { q: 'In what general direction does air move during inspiration?', options: ['From upper airways through bronchi and bronchioles to alveoli', 'From the left ventricle into the aorta', 'From the cecum into the esophagus', 'From the bladder into the kidneys'], answer: 'From upper airways through bronchi and bronchioles to alveoli', explain: 'Khi hít vào (inspiration), khí đi từ đường dẫn khí trên xuống phế quản, tiểu phế quản và phế nang.' }
+                ]
+            },
+            {
+                id: 'rt_digestive',
+                type: 'MCQ',
+                topic: 'Digestive Tract & Hepatobiliary System',
+                text: `The gastrointestinal (GI) tract processes food through ingestion, digestion, absorption, and elimination. After swallowing, food travels down the esophagus into the stomach, where acid and enzymes begin breaking down proteins into chyme. Partially digested chyme then enters the small intestine, starting at the duodenum, where bile from the gallbladder and liver—delivered via biliary ducts including the cystic duct—aids in emulsifying fats. Most nutrient absorption occurs in the small intestine before remaining waste moves into the large intestine, which begins at the cecum near the appendix and terminates at the rectum and anus. Disorders such as gastritis, peptic ulcer disease, diarrhea, and jaundice reflect disturbances along this pathway.`,
+                facts: [
+                    { q: 'Where does chyme enter immediately after leaving the stomach?', options: ['The duodenum of the small intestine', 'The cecum', 'The superior vena cava', 'The trachea'], answer: 'The duodenum of the small intestine', explain: 'Nhũ trấp (chyme) từ dạ dày đi vào tá tràng (duodenum), đoạn đầu ruột non.' },
+                    { q: 'What role does bile play according to the passage?', options: ['It helps emulsify fats during digestion.', 'It carries oxygen from alveoli to red blood cells.', 'It filters urine in the renal pelvis.', 'It produces insulin in the thyroid gland.'], answer: 'It helps emulsify fats during digestion.', explain: 'Mật giúp nhũ tương hóa chất béo (emulsifying fats).' },
+                    { q: 'Which structure marks the beginning of the large intestine?', options: ['The cecum', 'The esophagus', 'The epiglottis', 'The left atrium'], answer: 'The cecum', explain: 'Ruột già bắt đầu tại manh tràng (cecum).' },
+                    { q: 'Where does the majority of nutrient absorption take place?', options: ['In the small intestine', 'In the nasal cavity', 'In the sharps container', 'In the femoral shaft'], answer: 'In the small intestine', explain: 'Phần lớn sự hấp thu dinh dưỡng diễn ra ở ruột non.' },
+                    { q: 'Which condition is mentioned as a GI or hepatobiliary disorder in the text?', options: ['Jaundice', 'Greenstick fracture', 'Myopia', 'Astigmatism'], answer: 'Jaundice', explain: 'Jaundice (vàng da) được đề cập cùng các rối loạn tiêu hóa/gan mật.' }
+                ]
+            },
+            {
+                id: 'rt_blood_safety',
+                type: 'MCQ',
+                topic: 'Blood & Transfusion Compatibility',
+                text: `Blood performs vital functions including oxygen transport via hemoglobin, immune defense by white blood cells, and hemostasis mediated by platelets and coagulation factors. Before any blood transfusion is performed, compatibility testing between the donor's red blood cells and the recipient's plasma is mandatory. If incompatible blood is transfused, antibodies in the recipient's plasma attack the donor cells, leading to acute hemolysis, kidney failure, or shock. Type O negative blood is considered the universal red cell donor because it lacks A, B, and Rh antigens, whereas type AB positive individuals are universal red cell recipients.`,
+                facts: [
+                    { q: 'Which blood component is primarily responsible for oxygen transport?', options: ['Hemoglobin in red blood cells', 'Platelets', 'Plasma antibodies', 'White blood cells'], answer: 'Hemoglobin in red blood cells', explain: 'Hemoglobin đảm nhiệm vận chuyển oxy.' },
+                    { q: 'What is mandatory before administering a blood transfusion?', options: ['Compatibility testing between donor and recipient', 'Immediate surgery', 'Antibiotic therapy', 'Bone marrow biopsy'], answer: 'Compatibility testing between donor and recipient', explain: 'Phải xét nghiệm hòa hợp (compatibility testing) trước khi truyền máu.' },
+                    { q: 'What happens if incompatible blood is transfused?', options: ['Acute hemolysis and potential kidney failure', 'Rapid wound healing', 'Increased red cell production', 'Improved hemostasis'], answer: 'Acute hemolysis and potential kidney failure', explain: 'Truyền nhầm nhóm máu gây tan máu cấp (acute hemolysis) và suy thận.' },
+                    { q: 'Why is Type O negative blood called the universal red cell donor?', options: ['It lacks A, B, and Rh antigens.', 'It contains all antigens.', 'It has the highest platelet count.', 'It prevents bacterial infections.'], answer: 'It lacks A, B, and Rh antigens.', explain: 'Nhóm O âm tính không có kháng nguyên A, B và Rh.' },
+                    { q: 'Which blood type is known as the universal red cell recipient?', options: ['Type AB positive', 'Type O negative', 'Type A negative', 'Type B negative'], answer: 'Type AB positive', explain: 'Nhóm AB dương tính là người nhận hồng cầu phổ quát.' }
+                ]
+            },
+            {
+                id: 'rt_cardiac_perfusion',
+                type: 'TF',
+                topic: 'Cardiovascular Anatomy & Perfusion',
+                text: `The cardiovascular system circulates blood throughout the body to deliver oxygen and nutrients to tissues while removing carbon dioxide and metabolic waste. Deoxygenated blood returning from systemic circulation enters the right atrium via the superior and inferior venae cavae, passes through the tricuspid valve into the right ventricle, and is pumped through the pulmonary valve into the pulmonary artery toward the lungs. After gas exchange in the pulmonary capillaries, oxygen-rich blood returns to the left atrium via pulmonary veins, moves into the left ventricle, and is ejected into the aorta for systemic distribution. Atherosclerosis—the buildup of lipid plaques along arterial walls—narrows the lumen and can impair perfusion to vital organs such as the heart and brain.`,
+                facts: [
+                    { q: 'Deoxygenated blood from the body enters the right atrium through the superior and inferior venae cavae.', answer: 'True', explain: 'Đúng: máu nghèo oxy về tâm nhĩ phải qua tĩnh mạch chủ trên và tĩnh mạch chủ dưới.' },
+                    { q: 'Oxygen-rich blood is pumped out of the left ventricle directly into the pulmonary artery.', answer: 'False', explain: 'Sai: máu giàu oxy từ thất trái được bơm vào động mạch chủ (aorta).' },
+                    { q: 'Gas exchange between blood and the lungs takes place across pulmonary capillaries.', answer: 'True', explain: 'Đúng: trao đổi khí diễn ra ở mao mạch phổi (pulmonary capillaries).' },
+                    { q: 'Atherosclerosis widens arterial passages and increases blood flow to the brain.', answer: 'False', explain: 'Sai: mảng xơ vữa làm hẹp lòng mạch và giảm tưới máu.' },
+                    { q: 'One function of the cardiovascular system is transporting nutrients and removing metabolic waste.', answer: 'True', explain: 'Đúng theo đoạn văn.' }
+                ]
+            },
+            {
+                id: 'rt_surgical_asepsis',
+                type: 'TF',
+                topic: 'Surgical Asepsis & Perioperative Care',
+                text: `Surgical asepsis prevents microbial contamination during invasive procedures and lowers the risk of surgical site infections. Before entering the operating room, surgical team members perform thorough hand antisepsis and don sterile gowns, masks, caps, and gloves. Reusable instruments—such as scalpels, forceps, clamps, and needle holders—must undergo meticulous cleaning and sterilization before use, while single-use sharps like used needles and blades are immediately placed in puncture-resistant sharps containers. Following tissue dissection or excision, surgeons close incisions using sutures or staples and apply sterile dressings or gauze. Postoperative monitoring tracks vital signs, wound healing, and potential hemorrhage.`,
+                facts: [
+                    { q: 'Surgical asepsis aims to reduce the risk of surgical site infections during procedures.', answer: 'True', explain: 'Đúng: vô khuẩn ngoại khoa giúp giảm nhiễm trùng vết mổ.' },
+                    { q: 'Used needles and scalpel blades should be recapped and stored in fabric pockets.', answer: 'False', explain: 'Sai: vật sắc nhọn đã dùng phải bỏ ngay vào hộp chống đâm thủng (sharps containers).' },
+                    { q: 'Surgical team members wear sterile attire such as gowns, masks, and gloves.', answer: 'True', explain: 'Đúng theo quy trình chuẩn bị phòng mổ.' },
+                    { q: 'Sutures or staples can be used to close surgical incisions.', answer: 'True', explain: 'Đúng: vết rạch mổ được khâu đóng bằng chỉ khâu (sutures) hoặc ghim.' },
+                    { q: 'Postoperative care never involves monitoring vital signs or checking for bleeding.', answer: 'False', explain: 'Sai: chăm sóc hậu phẫu có theo dõi sinh tồn, vết mổ và nguy cơ chảy máu.' }
+                ]
+            },
+            {
+                id: 'rt_nursing_imaging',
+                type: 'TF',
+                topic: 'Interprofessional Care & Diagnostics',
+                text: `Hospitals coordinate care across specialized departments and health professions to diagnose and treat patients safely. In radiology, technologists and radiologists obtain and interpret radiographs, computed tomography (CT) scans, and magnetic resonance imaging (MRI) studies to evaluate fractures, masses, and internal organs. Nursing teams play central roles in bedside care: licensed practical nurses (LPNs) monitor basic vital signs and assist with routine care under supervision, registered nurses (RNs) assess patients, coordinate care plans, and administer prescribed intravenous medications, while nurse practitioners (NPs) hold advanced credentials to diagnose conditions and prescribe treatments. Meanwhile, pharmacists verify medication dosages and dispense drugs safely.`,
+                facts: [
+                    { q: 'Radiology uses modalities such as radiographs, CT scans, and MRI to aid diagnosis.', answer: 'True', explain: 'Đúng: chẩn đoán hình ảnh dùng X-quang, CT và MRI.' },
+                    { q: 'LPNs typically work under supervision while assisting with routine patient care.', answer: 'True', explain: 'Đúng: LPN làm việc dưới sự giám sát và hỗ trợ chăm sóc cơ bản.' },
+                    { q: 'Nurse practitioners (NPs) have advanced training that allows diagnosing conditions and prescribing treatments.', answer: 'True', explain: 'Đúng: NP có thể chẩn đoán bệnh và kê đơn.' },
+                    { q: 'Pharmacists have no role in checking medication dosages or dispensing drugs.', answer: 'False', explain: 'Sai: dược sĩ kiểm tra liều lượng và cấp phát thuốc.' },
+                    { q: 'RNs are responsible for assessing patients, planning care, and giving ordered IV medications.', answer: 'True', explain: 'Đúng theo nhiệm vụ của RN trong đoạn văn.' }
+                ]
+            },
+            {
+                id: 'rt_emphysema_lung',
+                type: 'TF',
+                topic: 'Emphysema & Pulmonary Risk Factors',
+                text: `Lung cancer is the primary cause of cancer-related death worldwide, with more than 1 million deaths each year since 2000. Emphysema is a chronic respiratory disease characterized by damage to the alveoli, the tiny air sacs inside the lungs. There is no cure, but many treatments are available to help manage symptoms. Cigarette smoking is one of the important shared risk factors of emphysema and lung cancer. However, people with emphysema who've never smoked also have an increased risk of lung cancer, according to study co-author Marleen Vonder, Ph.D. Analysis of 21 studies involving more than 107,000 patients found a connection between visual and quantitative CT assessments of emphysema and lung cancer. While the findings support a link between the two diseases, more research is needed before any changes are made to clinical care.`,
+                facts: [
+                    { q: 'Lung cancer is responsible for over one million cancer-related deaths worldwide annually since 2000.', answer: 'True', explain: 'Đúng theo câu mở đầu bài đọc.' },
+                    { q: 'Emphysema is a disease for which a complete cure is currently available through medical treatments.', answer: 'False', explain: 'Sai: bài đọc ghi rõ hiện chưa có thuốc chữa khỏi hoàn toàn ("There is no cure").' },
+                    { q: 'Individuals with emphysema who have never smoked are not at an increased risk of developing lung cancer.', answer: 'False', explain: 'Sai: người bị khí phế thũng chưa từng hút thuốc vẫn có nguy cơ ung thư phổi tăng cao.' },
+                    { q: 'The research cited analyzed data from more than 107,000 patients across 21 studies.', answer: 'True', explain: 'Đúng theo nội dung nghiên cứu.' },
+                    { q: 'Researchers state that more studies are needed before altering clinical care protocols.', answer: 'True', explain: 'Đúng: cần thêm nghiên cứu trước khi thay đổi thực hành lâm sàng.' }
+                ]
+            }
+        ];
+
+        // Khởi tạo 50 bộ đề (mã đề 101 -> 150), mỗi bộ đề có cụm câu hỏi đọc hiểu độc lập không lặp theo đề
+        const EXAM_SETS_50 = (() => {
+            const mcqTopics = READING_TOPICS_BASE.filter(t => t.type === 'MCQ');
+            const tfTopics = READING_TOPICS_BASE.filter(t => t.type === 'TF');
+            const sets = [];
+
+            for (let i = 0; i < 50; i++) {
+                const code = 101 + i;
+                const tMcq = mcqTopics[i % mcqTopics.length];
+                const tTf = tfTopics[i % tfTopics.length];
+
+                const mcqShift = i % tMcq.facts.length;
+                const rotatedMcqFacts = tMcq.facts.map((_, idx) => tMcq.facts[(idx + mcqShift) % tMcq.facts.length]);
+
+                const tfShift = i % tTf.facts.length;
+                const rotatedTfFacts = tTf.facts.map((_, idx) => tTf.facts[(idx + tfShift) % tTf.facts.length]);
+
+                sets.push({
+                    setNumber: i + 1,
+                    code,
+                    mcqGroup: {
+                        id: `${tMcq.id}_set_${code}`,
+                        type: 'MCQ',
+                        title: `Đọc hiểu nhóm (5 câu × 0.3đ = 1.5đ) · ${tMcq.topic} [Bộ #${i + 1} · Mã ${code}]`,
+                        text: tMcq.text,
+                        questions: rotatedMcqFacts.map((f, qIdx) => ({
+                            id: `set${code}_mcq_${qIdx + 1}`,
+                            q: f.q,
+                            options: [...f.options].sort(() => ((i + qIdx) % 2 === 0 ? -1 : 1)),
+                            answer: f.answer,
+                            explain: f.explain
+                        }))
+                    },
+                    tfGroup: {
+                        id: `${tTf.id}_set_${code}`,
+                        type: 'TF',
+                        title: `Đọc hiểu nhóm True/False (5 câu × 0.3đ = 1.5đ) · ${tTf.topic} [Bộ #${i + 1} · Mã ${code}]`,
+                        text: tTf.text,
+                        questions: rotatedTfFacts.map((f, qIdx) => ({
+                            id: `set${code}_tf_${qIdx + 1}`,
+                            q: f.q,
+                            options: ['True', 'False'],
+                            answer: f.answer,
+                            explain: f.explain
+                        }))
+                    }
+                });
+            }
+            return sets;
+        })();
+
+        const SINGLE_EXAM_BANK = [
+            { q: 'Red marrow is plentiful in young children but decreases through the years and is replaced by _______.', options: ['yellow marrow', 'trabeculae', 'haversian canals', 'hematopoiesis'], answer: 'yellow marrow', explain: 'Tủy xương đỏ ở trẻ em dần được thay thế bằng tủy xương vàng (yellow marrow) giàu mỡ.' },
+            { q: 'That patient has been bleeding heavily, he needs a _______.', options: ['transfusion', 'blood bank', 'recipient', 'donor'], answer: 'transfusion', explain: 'Bệnh nhân mất máu nhiều cần truyền máu (transfusion).' },
+            { q: 'The stomach, the esophagus, the large and small intestine are the main parts of the _______ system.', options: ['respiratory', 'circulatory', 'digestive', 'nervous'], answer: 'digestive', explain: 'Dạ dày, thực quản, ruột non và ruột già thuộc hệ tiêu hóa (digestive system).' },
+            { q: 'One of the following is NOT a common disorder associated with the digestive system:', options: ['dysentery', 'tetanus', 'diarrhea', 'jaundice'], answer: 'tetanus', explain: 'Tetanus (uốn ván) là bệnh nhiễm trùng thần kinh, không phải rối loạn tiêu hóa.' },
+            { q: 'Scalpel blades are discarded in a _______ to prevent injury.', options: ['pressure mattress', 'bedpan', 'biohazard bag', 'sharps container'], answer: 'sharps container', explain: 'Lưỡi dao mổ bỏ vào hộp đựng vật sắc nhọn (sharps container).' },
+            { q: 'Which blood vessel brings blood back to the heart from the lower part of the body?', options: ['Pulmonary vein', 'Aorta', 'Inferior vena cava', 'Superior vena cava'], answer: 'Inferior vena cava', explain: 'Tĩnh mạch chủ dưới (Inferior vena cava) đưa máu từ phần dưới cơ thể về tâm nhĩ phải.' },
+            { q: 'Stools are described as clear, watery, mucoid. The condition most likely to cause them is _______.', options: ['cholera', 'gastric ulcer', 'ulcerative colitis', 'irritable bowel syndrome'], answer: 'cholera', explain: 'Bệnh tả (cholera) gây tiêu chảy phân lỏng, nhiều nước và nhầy trong.' },
+            { q: '_______ means controlling or stopping the flow of blood.', options: ['Hematopoiesis', 'Hemolysis', 'Coagulation', 'Hemostasis'], answer: 'Hemostasis', explain: 'Hemostasis là quá trình cầm máu.' },
+            { q: 'Which statement about the digestive system is NOT correct?', options: ['The first portion of the colon is the cecum.', 'The middle portion of the small intestine is the duodenum.', 'The appendix is attached to the cecum.', 'The cystic duct carries bile from and to the gallbladder.'], answer: 'The middle portion of the small intestine is the duodenum.', explain: 'Duodenum (tá tràng) là đoạn ĐẦU TIÊN của ruột non, đoạn giữa là jejunum (hỗng tràng).' },
+            { q: 'A/n _______ is removing part of the large intestine.', options: ['partial colectomy', 'appendectomy', 'hysterectomy', 'cystectomy'], answer: 'partial colectomy', explain: 'Partial colectomy = cắt một phần đại tràng (ruột già).' },
+            { q: 'Rhinoplasty is a procedure where the _______ is repaired.', options: ['ear', 'breast', 'nose', 'jaw'], answer: 'nose', explain: 'Gốc từ rhin/o nghĩa là mũi -> Rhinoplasty là phẫu thuật tạo hình mũi.' },
+            { q: 'The disease in which the lungs\' air sacs are damaged, leading to difficulty breathing, is _______.', options: ['asthma', 'emphysema', 'pneumonia', 'bronchitis'], answer: 'emphysema', explain: 'Khí phế thũng (emphysema) phá hủy các phế nang (air sacs).' },
+            { q: 'Old or damaged red blood cells are broken down in the liver and spleen, and new ones are produced in the _______.', options: ['bone marrow', 'spinal cord', 'gallbladder', 'intestine'], answer: 'bone marrow', explain: 'Hồng cầu mới được sinh ra trong tủy xương (bone marrow).' },
+            { q: 'Oxygen-containing protein in red blood cells is _______.', options: ['liquid', 'plasma', 'hemoglobin', 'heparin'], answer: 'hemoglobin', explain: 'Hemoglobin là protein chứa sắt vận chuyển oxy trong hồng cầu.' },
+            { q: 'We use _______ for patients who can\'t sit up.', options: ['wheelchairs', 'stretchers', 'microscopes', 'X-ray machines'], answer: 'stretchers', explain: 'Cáng (stretchers) dùng vận chuyển bệnh nhân không thể ngồi dậy.' },
+            { q: 'Common causes of heart failure include all of the following EXCEPT:', options: ['heart valve disease', 'prolonged high blood pressure', 'fever', 'coronary artery disease'], answer: 'fever', explain: 'Sốt (fever) không phải nguyên nhân mạn tính gây suy tim.' },
+            { q: 'The humerus makes up the upper arm. The radius and _______ connect it to the hand.', options: ['ulna', 'femur', 'tibia', 'fibula'], answer: 'ulna', explain: 'Xương quay (radius) và xương trụ (ulna) tạo nên cẳng tay.' },
+            { q: 'Who can apply for the job with qualifications such as a high school diploma, being licensed, and experience?', options: ['GP', 'NP', 'RN', 'LPN'], answer: 'LPN', explain: 'LPN (Licensed Practical Nurse) chỉ yêu cầu bằng tốt nghiệp THPT và chứng chỉ hành nghề.' },
+            { q: 'A/n _______ is a licensed professional who cares for patients and is supervised by a physician, surgeon, or dentist.', options: ['radiologist', 'nurse', 'pharmacist', 'lab technician'], answer: 'nurse', explain: 'Định nghĩa chuẩn của điều dưỡng viên (nurse).' },
+            { q: 'Which ONE of the following is a common characteristic of chronic obstructive pulmonary disease (COPD)?', options: ['Reversible airway obstruction', 'Progressive airflow limitation', 'Acute bacterial infection', 'Sudden onset of symptoms'], answer: 'Progressive airflow limitation', explain: 'COPD đặc trưng bởi giới hạn luồng khí tiến triển (progressive airflow limitation).' },
+            { q: 'The nurse used _______ to close the wound.', options: ['latex gloves', 'syringes', 'suture', 'bedpans'], answer: 'suture', explain: 'Chỉ khâu phẫu thuật (suture) dùng để đóng vết thương.' },
+            { q: '_______ is a condition where the flow of blood is blocked to the brain and brain cells are damaged or die.', options: ['Heart attack', 'Stroke', 'Atherosclerosis', 'Heart failure'], answer: 'Stroke', explain: 'Đột quỵ (Stroke) xảy ra khi tắc nghẽn máu lên não.' },
+            { q: 'All of the following are bones of the trunk EXCEPT:', options: ['sternum', 'vertebral column', 'costae', 'femur'], answer: 'femur', explain: 'Femur (xương đùi) thuộc chi dưới, không thuộc xương thân mình (trunk).' },
+            { q: 'My father has been experiencing chronic shortness of breath and persistent coughing. He should consult a/n _______.', options: ['nephrologist', 'pulmonologist', 'dermatologist', 'cardiologist'], answer: 'pulmonologist', explain: 'Khó thở và ho kéo dài cần khám bác sĩ chuyên khoa Hô hấp (pulmonologist).' },
+            { q: 'The condition characterized by uncontrolled production of abnormal white blood cells is _______.', options: ['anemia', 'leukemia', 'hemophilia', 'thrombocytopenia'], answer: 'leukemia', explain: 'Leukemia (bệnh bạch cầu) là sự tăng sinh mất kiểm soát bạch cầu bất thường.' },
+            { q: 'Early in her pregnancy, Sonya had a routine CXR that revealed a/n _______ mass in the area between her lungs.', options: ['epiglottic', 'alveolar', 'mediastinal', 'pleural'], answer: 'mediastinal', explain: 'Vùng giữa hai lá phổi gọi là trung thất (mediastinum -> tính từ mediastinal).' },
+            { q: 'Supporting the weight of the body, bones work together with _______ to maintain body position and produce movements.', options: ['muscles', 'joints', 'ligaments', 'cells'], answer: 'muscles', explain: 'Xương phối hợp với cơ (muscles) để nâng đỡ và tạo vận động.' },
+            { q: 'Dr. Kelly explained that the bluish color of baby Charles\'s skin helped her diagnose a/n _______ defect in the baby\'s heart.', options: ['septal', 'aneurysmal', 'anginal', 'thrombotic'], answer: 'septal', explain: 'Tím tái ở trẻ sơ sinh gợi ý dị tật vách ngăn tim (septal defect).' },
+            { q: 'In the operating theatre, a surgeon puts on surgical gowns, _______ and latex gloves.', options: ['forceps', 'masks', 'scalpels', 'syringes'], answer: 'masks', explain: 'Trang phục vô khuẩn phòng mổ gồm áo choàng, khẩu trang (masks) và găng tay.' },
+            { q: 'Chronic bronchitis and asthma are examples of _______.', options: ['obstructive sleep apnea', 'obstructive lung disease', 'restrictive lung disease', 'palliative care'], answer: 'obstructive lung disease', explain: 'Viêm phế quản mạn và hen suyễn thuộc nhóm bệnh phổi tắc nghẽn.' },
+            { q: 'You are more likely to acquire pneumonia for all the following reasons, EXCEPT:', options: ['living in a cold environment', 'antibiotic use within the past 3 months', 'history of chronic lung disease', 'smoking'], answer: 'living in a cold environment', explain: 'Thời tiết lạnh không trực tiếp gây viêm phổi bằng hút thuốc, bệnh phổi mạn hay kháng sinh.' },
+            { q: 'A registered nurse can do all of the following jobs EXCEPT:', options: ['developing nursing care plans', 'administering intravenous therapy', 'preparing patients for tests', 'independently diagnosing medical conditions'], answer: 'independently diagnosing medical conditions', explain: 'Điều dưỡng RN không được phép tự ý chẩn đoán bệnh độc lập.' },
+            { q: '_______ is a medical specialty that involves the use of manual and instrumental techniques to treat disease or injury.', options: ['Anesthesia', 'Surgery', 'Excision', 'Resection'], answer: 'Surgery', explain: 'Ngoại khoa (Surgery) sử dụng kỹ thuật tay và dụng cụ để điều trị.' },
+            { q: 'In terms of surgery, obstetricians perform _______ while gynecologists operate to remove tumors from the uterus and ovaries.', options: ['vaginal births', 'fertility treatment', 'ultrasounds', 'cesarean sections'], answer: 'cesarean sections', explain: 'Bác sĩ sản khoa thực hiện phẫu thuật mổ lấy thai (cesarean sections).' },
+            { q: 'A general term for inflammation of a joint is _______.', options: ['epididymitis', 'conjunctivitis', 'arthritis', 'myocarditis'], answer: 'arthritis', explain: 'Arthritis = viêm khớp (arthr/o + -itis).' },
+            { q: 'An example of drug that one inhales to treat lung conditions is a bronchodilator used to expand the _______.', options: ['diaphragm', 'trachea', 'bronchioles', 'alveoli'], answer: 'bronchioles', explain: 'Thuốc giãn phế quản làm giãn các tiểu phế quản (bronchioles).' },
+            { q: 'His finger was cut off when he caught it in a machine, but the _______ was able to sew it back on.', options: ['pharmacist', 'surgeon', 'lab technician', 'radiologist'], answer: 'surgeon', explain: 'Bác sĩ phẫu thuật (surgeon) thực hiện vi phẫu nối lại ngón tay.' },
+            { q: 'The inability to control the excretion of feces is called _______.', options: ['anal fissure', 'constipation', 'diarrhea', 'bowel incontinence'], answer: 'bowel incontinence', explain: 'Mất kiểm soát đại tiện gọi là bowel incontinence.' },
+            { q: 'Respiratory therapists may treat premature babies with underdeveloped _______.', options: ['pharynx', 'breathing', 'airway', 'lungs'], answer: 'lungs', explain: 'Trẻ sinh non thường có phổi (lungs) chưa phát triển hoàn thiện.' },
+            { q: 'Blood vessels where the exchange of oxygen and nutrients occurs between blood and tissues are called _______.', options: ['arteries', 'veins', 'capillaries', 'venules'], answer: 'capillaries', explain: 'Mao mạch (capillaries) là nơi trao đổi khí và chất dinh dưỡng.' }
+        ];
+
+        const XRAY_CASES = [
+            { text: 'The hospital does not have any blood that is compatible with the patient’s blood.', cue: 'compatible', rule: 'Tính từ (Adj) đứng sau động từ liên kết "is" và đi cùng giới từ "with" (compatible with).' },
+            { text: 'Used syringes and needles must be disposed of in a sharps container.', cue: 'be disposed of', rule: 'Chủ ngữ vật ("Used syringes and needles") + động từ khuyết thiếu "must" → Bị động: must + be + V3/ed.' },
+            { text: 'Asthma causes chronic inflammation of the bronchial tubes.', cue: 'bronchial', rule: 'Tính từ đuôi -al ("bronchial") đứng trước danh từ ("tubes") để mô tả đặc điểm giải phẫu.' },
+            { text: 'All surgical instruments are sterilized thoroughly before every operation.', cue: 'are sterilized', rule: 'Chủ ngữ số nhiều chỉ vật ("All surgical instruments") chịu tác động → Bị động hiện tại đơn: are + V3/ed.' },
+            { text: 'Oral medications are typically administered orally for mild infections.', cue: 'orally', rule: 'Trạng từ đuôi -ly ("orally") bổ nghĩa cho động từ ("administered") chỉ cách thức dùng thuốc.' },
+            { text: 'Displaced fractures require that the bone be reset before it can heal.', cue: 'be reset', rule: 'Sau "require that + S" dùng thức giả định bị động: be + V3/ed ("be reset").' }
+        ];
+
+        const SPEAKING_SCENES = [
+            {
+                title: 'Blood — Tư vấn truyền máu & kiểm tra hòa hợp',
+                lines: [
+                    { speaker: 'Doctor', en: 'Good morning. We need to check your blood type before starting the transfusion.', vi: 'Chào bạn. Chúng tôi cần kiểm tra nhóm máu trước khi bắt đầu truyền máu.' },
+                    { speaker: 'Patient', en: 'Is my blood compatible with the donor sample, doctor?', vi: 'Máu của tôi có tương thích với mẫu máu hiến không thưa bác sĩ?' },
+                    { speaker: 'Doctor', en: 'Yes, the lab confirmed compatibility and hemostasis is stable.', vi: 'Đúng vậy, xét nghiệm xác nhận tương thích và cầm máu đã ổn định.' }
+                ]
+            },
+            {
+                title: 'Respiratory & Surgery — Khám hô hấp & chuẩn bị phẫu thuật',
+                lines: [
+                    { speaker: 'Patient', en: 'I have had chronic shortness of breath and wheezing for months.', vi: 'Tôi bị khó thở mạn tính và thở khò khè nhiều tháng nay.' },
+                    { speaker: 'Pulmonologist', en: 'Let\'s check your alveoli and bronchioles with a chest scan and bronchodilator.', vi: 'Hãy kiểm tra phế nang và tiểu phế quản bằng phim chụp ngực và thuốc giãn phế quản.' },
+                    { speaker: 'Surgeon', en: 'If surgery is needed, all instruments will be sterilized in the operating theatre.', vi: 'Nếu cần phẫu thuật, mọi dụng cụ sẽ được tiệt trùng trong phòng mổ.' }
+                ]
+            }
+        ];
+
+        // ---------------------------------------------------------------------
+        // 4. STATE & PERSISTENCE
+        // ---------------------------------------------------------------------
+        let state = {
+            xp: 0,
+            streakDays: 1,
+            masteredIds: [],
+            weakIds: [],
+            customWords: [],
+            quizDoneMap: {},
+            quizRetryMap: {},
+            usedMockCodes: [],
+            soundOn: true,
+            darkMode: false
+        };
+
+        let extraPracticeItems = [];
+        let currentUnit = 'all';
+        let studyScope = 'all';
+        let currentCardIdx = 0;
+        let isCardFlipped = false;
+        let filteredDeck = [...VOCAB_BANK];
+
+        let currentMode = 'flashcard';
+        let practiceSubMode = 'quiz';
+        let quizSource = 'all';
+        let posFilter = 'ALL';
+        let currentQuizItem = null;
+        let isQuizLocked = false;
+        let quizScore = 0, quizStreak = 0, quizAttempts = 0, quizCorrect = 0;
+
+        let erDeck = [], erIdx = 0, erSaved = 0, erTimer = null, erTimeLeft = 15, erLocked = false;
+        let xrayIdx = 0;
+        let spkIdx = 0;
+
+        // 50-set CB0110 Exam State
+        let mockQuestions = [];
+        let mockUserAnswers = {};
+        let mockFlags = {};
+        let mockTimer = null;
+        let mockSecondsLeft = 45 * 60;
+        let mockCurrentIdx = 0;
+        let currentMockCode = 101;
+        let currentMockSetNumber = 1;
+        let mockSetFilter = 'all';
+
+        let deviceLayoutMode = localStorage.getItem('medvocab_device_layout') || 'auto';
+
+        const STORAGE_KEY = 'medvocab_ultimate_state_v1';
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+            updateHeaderStats();
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        ...state,
+                        ...parsed,
+                        masteredIds: Array.isArray(parsed.masteredIds) ? parsed.masteredIds : [],
+                        weakIds: Array.isArray(parsed.weakIds) ? parsed.weakIds : [],
+                        customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
+                        quizDoneMap: parsed.quizDoneMap && typeof parsed.quizDoneMap === 'object' ? parsed.quizDoneMap : {},
+                        quizRetryMap: parsed.quizRetryMap && typeof parsed.quizRetryMap === 'object' ? parsed.quizRetryMap : {},
+                        usedMockCodes: Array.isArray(parsed.usedMockCodes) ? parsed.usedMockCodes : []
+                    };
+                }
+            } catch (e) {}
+
+            document.documentElement.classList.toggle('dark', !!state.darkMode);
+            updateThemeIcon();
+            updateSoundIcon();
+            updateHeaderStats();
+            applyUnitFilter();
+            populateMockSetSelector();
+            renderCheatSheet();
+        }
+
+        function getAllVocab() {
+            return [...VOCAB_BANK, ...(state.customWords || [])];
+        }
+
+        function populateMockSetSelector() {
+            const used = state.usedMockCodes || [];
+            const doneCount = EXAM_SETS_50.filter(s => used.includes(s.code)).length;
+            const unusedCount = EXAM_SETS_50.length - doneCount;
+
+            const doneEl = document.getElementById('mock-done-count');
+            const unusedEl = document.getElementById('mock-unused-count');
+            if (doneEl) doneEl.textContent = doneCount;
+            if (unusedEl) unusedEl.textContent = unusedCount;
+
+            const grid = document.getElementById('mock-set-grid');
+            if (!grid) return;
+
+            const filtered = EXAM_SETS_50.filter(s => {
+                const isDone = used.includes(s.code);
+                if (mockSetFilter === 'unused') return !isDone;
+                if (mockSetFilter === 'done') return isDone;
+                return true;
+            });
+
+            grid.innerHTML = filtered.map(s => {
+                const isDone = used.includes(s.code);
+                return `
+                    <button type="button" onclick="startMockExam(${s.code})" class="p-3 rounded-2xl border text-left transition flex flex-col justify-between gap-1.5 ${isDone ? 'bg-emerald-50/60 dark:bg-emerald-950/25 border-emerald-300 dark:border-emerald-800 hover:border-emerald-500' : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-teal-500'}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-black text-xs sm:text-sm text-slate-900 dark:text-white">Đề #${s.setNumber}</span>
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${isDone ? 'bg-emerald-600 text-white' : 'bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300'}">${isDone ? 'Đã làm' : 'Mới'}</span>
+                        </div>
+                        <div class="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400">Mã ${s.code} · 50 câu</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setMockSetFilter(filter) {
+            mockSetFilter = filter;
+            ['all', 'unused', 'done'].forEach(k => {
+                const btn = document.getElementById(`mock-filter-${k}`);
+                if (!btn) return;
+                btn.className = k === filter
+                    ? 'px-3 py-1.5 rounded-xl bg-teal-600 text-white transition'
+                    : 'px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+            });
+            populateMockSetSelector();
+        }
+
+        function openMockSetPicker() {
+            if (mockTimer) clearInterval(mockTimer);
+            document.getElementById('mock-submit-confirm').classList.add('hidden');
+            document.getElementById('mock-active').classList.add('hidden');
+            document.getElementById('mock-result').classList.add('hidden');
+            document.getElementById('mock-lobby').classList.remove('hidden');
+            populateMockSetSelector();
+        }
+
+        function addXP(pts) {
+            state.xp = (state.xp || 0) + pts;
+            saveState();
+        }
+
+        function updateHeaderStats() {
+            const all = getAllVocab();
+            const lv = Math.floor((state.xp || 0) / 100) + 1;
+            const rem = (state.xp || 0) % 100;
+            document.getElementById('user-rank-badge').textContent = `Lv.${lv} Sinh viên Y${Math.min(lv, 6)}`;
+            document.getElementById('xp-bar-fill').style.width = `${Math.max(8, rem)}%`;
+            document.getElementById('xp-text').textContent = `${rem}/100 XP`;
+            document.getElementById('dailyStreakDisplay').textContent = `${state.streakDays || 1} ngày`;
+            document.getElementById('masteredCountDisplay').textContent = (state.masteredIds || []).length;
+            document.getElementById('totalCountDisplay').textContent = all.length;
+            document.getElementById('count-all').textContent = all.length;
+            document.getElementById('weakTabCount').textContent = (state.weakIds || []).length;
+            document.getElementById('customTabCount').textContent = (state.customWords || []).length;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast-banner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.add('hidden'), 2300);
+        }
+
+        function toggleTheme() {
+            state.darkMode = !state.darkMode;
+            document.documentElement.classList.toggle('dark', state.darkMode);
+            updateThemeIcon();
+            saveState();
+        }
+
+        function updateThemeIcon() {
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.className = state.darkMode ? 'fa-solid fa-sun text-xs sm:text-sm text-amber-400' : 'fa-solid fa-moon text-xs sm:text-sm text-slate-600';
+        }
+
+        function toggleSound() {
+            state.soundOn = !state.soundOn;
+            updateSoundIcon();
+            saveState();
+        }
+
+        function updateSoundIcon() {
+            const icon = document.getElementById('soundIcon');
+            if (icon) icon.className = state.soundOn ? 'fa-solid fa-volume-high text-xs sm:text-sm text-teal-600 dark:text-teal-400' : 'fa-solid fa-volume-xmark text-xs sm:text-sm text-slate-400';
+        }
+
+        function playTone(ok) {
+            if (!state.soundOn) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = ok ? 'triangle' : 'sawtooth';
+                osc.frequency.setValueAtTime(ok ? 580 : 190, ctx.currentTime);
+                gain.gain.setValueAtTime(0.11, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.22);
+            } catch (e) {}
+        }
+
+        function speakText(txt) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(txt.replace(/\(.*?\)/g, '').trim());
+            u.lang = 'en-US';
+            u.rate = 0.92;
+            window.speechSynthesis.speak(u);
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. NAVIGATION & TOPIC FILTERING
+        // ---------------------------------------------------------------------
+        function switchMode(mode) {
+            currentMode = mode;
+            clearInterval(erTimer);
+            if (mode !== 'practice') clearInterval(mockTimer);
+
+            ['flashcard', 'xray', 'speaking', 'practice', 'cheatsheet'].forEach(m => {
+                const view = document.getElementById(`view-${m}`);
+                if (view) view.classList.toggle('hidden', m !== mode);
+                const dTab = document.getElementById(`tab-${m}`);
+                if (dTab) {
+                    dTab.className = m === mode
+                        ? 'mode-tab flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-extrabold transition-all bg-teal-600 text-white shadow-sm'
+                        : 'mode-tab flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-extrabold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+                }
+                const mTab = document.getElementById(`mtab-${m}`);
+                if (mTab) {
+                    mTab.className = m === mode
+                        ? 'mmode-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-extrabold bg-teal-600 text-white'
+                        : 'mmode-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-extrabold text-slate-600 dark:text-slate-300';
+                }
+            });
+
+            if (mode === 'flashcard') renderFlashcard();
+            if (mode === 'xray') renderXray();
+            if (mode === 'speaking') renderSpeaking();
+            if (mode === 'practice') switchPracticeSubMode(practiceSubMode);
+            if (mode === 'cheatsheet') renderCheatSheet();
+        }
+
+        function setStudyScope(scope) {
+            studyScope = scope;
+            const topicRow = document.getElementById('topic-pills-row');
+            const allBtn = document.getElementById('scope-all-btn');
+            const topicBtn = document.getElementById('scope-topic-btn');
+            if (scope === 'all') {
+                topicRow.classList.add('hidden');
+                topicRow.classList.remove('flex');
+                allBtn.className = 'px-2.5 py-1 rounded-lg bg-teal-600 text-white shadow-sm transition';
+                topicBtn.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-teal-600 transition';
+                selectUnit('all');
+            } else {
+                topicRow.classList.remove('hidden');
+                topicRow.classList.add('flex');
+                topicBtn.className = 'px-2.5 py-1 rounded-lg bg-teal-600 text-white shadow-sm transition';
+                allBtn.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-teal-600 transition';
+                if (currentUnit === 'all') selectUnit('1');
+            }
+        }
+
+        function selectUnit(unit) {
+            currentUnit = unit;
+            document.querySelectorAll('.unit-btn').forEach(btn => {
+                const active = btn.dataset.unit === unit;
+                if (btn.dataset.unit === 'weak') {
+                    btn.className = active
+                        ? 'unit-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-600 text-white shadow-sm'
+                        : 'unit-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700';
+                } else if (btn.dataset.unit === 'custom') {
+                    btn.className = active
+                        ? 'unit-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-purple-600 text-white shadow-sm'
+                        : 'unit-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-400 border border-slate-200 dark:border-slate-700';
+                } else {
+                    btn.className = active
+                        ? 'unit-btn shrink-0 px-3 py-1 rounded-full text-xs font-extrabold bg-teal-600 text-white shadow-sm'
+                        : 'unit-btn shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+                }
+            });
+            applyUnitFilter();
+            currentCardIdx = 0;
+            renderFlashcard();
+            if (currentMode === 'practice' && (practiceSubMode === 'quiz' || practiceSubMode === 'pospassive')) {
+                generateQuizQuestion();
+            }
+            if (currentMode === 'cheatsheet') renderCheatSheet();
+        }
+
+        function applyUnitFilter() {
+            const all = getAllVocab();
+            const onlyUnmastered = !!document.getElementById('onlyUnmasteredCheck')?.checked;
+            let list = [...all];
+            if (currentUnit === 'weak') list = all.filter(w => (state.weakIds || []).includes(w.id));
+            else if (currentUnit === 'custom') list = all.filter(w => w.id.startsWith('custom_'));
+            else if (currentUnit !== 'all') list = all.filter(w => w.unit === currentUnit);
+
+            if (onlyUnmastered) list = list.filter(w => !(state.masteredIds || []).includes(w.id));
+            filteredDeck = list.length ? list : [...all];
+            if (currentCardIdx >= filteredDeck.length) currentCardIdx = 0;
+            renderFlashcard();
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. FLASHCARDS 3D & SPEAKING CHECK
+        // ---------------------------------------------------------------------
+        function renderFlashcard() {
+            const item = filteredDeck[currentCardIdx] || VOCAB_BANK[0];
+            isCardFlipped = false;
+            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+            document.getElementById('speech-result-box').classList.add('hidden');
+
+            document.getElementById('fc-current-idx').textContent = currentCardIdx + 1;
+            document.getElementById('fc-total-idx').textContent = filteredDeck.length;
+            document.getElementById('fc-unit-badge').textContent = item.unitName || item.unit;
+            document.getElementById('fc-word').textContent = item.word;
+            document.getElementById('fc-back-word').textContent = item.word;
+            document.getElementById('fc-meaning').textContent = item.meaning;
+            document.getElementById('fc-en-def').textContent = `"${item.enDef}"`;
+            document.getElementById('fc-tip').textContent = item.tip;
+
+            const isMastered = (state.masteredIds || []).includes(item.id);
+            const isWeak = (state.weakIds || []).includes(item.id);
+            document.getElementById('fc-status-badge').classList.toggle('hidden', !isMastered);
+            document.getElementById('fc-weak-badge').classList.toggle('hidden', !isWeak);
+            document.getElementById('btn-mark-text').textContent = isMastered ? 'Đã thuộc (Bấm để bỏ)' : 'Đánh dấu Đã thuộc (+15 XP)';
+        }
+
+        function flipCard() {
+            isCardFlipped = !isCardFlipped;
+            document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isCardFlipped);
+        }
+
+        function speakCurrentWord() {
+            const item = filteredDeck[currentCardIdx] || VOCAB_BANK[0];
+            speakText(item.word);
+        }
+
+        function prevCard() {
+            currentCardIdx = (currentCardIdx - 1 + filteredDeck.length) % filteredDeck.length;
+            renderFlashcard();
+        }
+
+        function nextCard() {
+            currentCardIdx = (currentCardIdx + 1) % filteredDeck.length;
+            renderFlashcard();
+        }
+
+        function shuffleFlashcards() {
+            filteredDeck.sort(() => Math.random() - 0.5);
+            currentCardIdx = 0;
+            renderFlashcard();
+            showToast('🔀 Đã xáo trộn thẻ!');
+        }
+
+        function toggleMastered() {
+            const item = filteredDeck[currentCardIdx];
+            if (!item) return;
+            const idx = state.masteredIds.indexOf(item.id);
+            if (idx === -1) {
+                state.masteredIds.push(item.id);
+                state.weakIds = state.weakIds.filter(id => id !== item.id);
+                addXP(15);
+                playTone(true);
+                showToast(`+15 XP · Đã thuộc "${item.word}"`);
+            } else {
+                state.masteredIds.splice(idx, 1);
+            }
+            saveState();
+            renderFlashcard();
+        }
+
+        function startSpeakingCheck() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                showToast('Trình duyệt này chưa hỗ trợ nhận diện giọng nói.');
+                return;
+            }
+            const item = filteredDeck[currentCardIdx] || VOCAB_BANK[0];
+            const micBtn = document.getElementById('fc-mic-btn');
+            const micLabel = document.getElementById('fc-mic-label');
+            const box = document.getElementById('speech-result-box');
+
+            const rec = new SpeechRec();
+            rec.lang = 'en-US';
+            rec.interimResults = false;
+            micBtn.classList.add('mic-recording');
+            micLabel.textContent = 'Đang nghe...';
+
+            rec.onresult = (ev) => {
+                const heard = ev.results[0][0].transcript.toLowerCase().trim();
+                const target = item.word.toLowerCase().trim();
+                const matched = heard.includes(target) || target.includes(heard);
+                box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-800', 'bg-rose-50', 'border-rose-300', 'text-rose-800');
+                if (matched) {
+                    box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+                    document.getElementById('speech-score-text').textContent = '🎉 Phát âm chuẩn xác! (+10 XP)';
+                    addXP(10);
+                    playTone(true);
+                } else {
+                    box.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-800');
+                    document.getElementById('speech-score-text').textContent = '🔁 Thử đọc lại rõ hơn nhé!';
+                    playTone(false);
+                }
+                document.getElementById('speech-heard-text').textContent = `Bạn đọc: "${heard}" · Chuẩn: "${item.word}"`;
+            };
+
+            rec.onend = () => {
+                micBtn.classList.remove('mic-recording');
+                micLabel.textContent = 'Luyện nói';
+            };
+            rec.start();
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. X-RAY & SPEAKING MODES
+        // ---------------------------------------------------------------------
+        function renderXray() {
+            const c = XRAY_CASES[xrayIdx % XRAY_CASES.length];
+            document.getElementById('xray-counter').textContent = `Ca ${(xrayIdx % XRAY_CASES.length) + 1} / ${XRAY_CASES.length}`;
+            const safeCue = c.cue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            document.getElementById('xray-sentence-box').innerHTML = c.text.replace(
+                new RegExp(`(${safeCue})`, 'i'),
+                `<button type="button" onclick="speakText('${c.cue.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black underline decoration-2">$1</button>`
+            );
+            document.getElementById('xray-analysis').innerHTML = `<p class="text-xs sm:text-sm font-bold text-blue-900 dark:text-blue-200">${c.rule}</p>`;
+        }
+
+        function nextXray(delta) {
+            xrayIdx = (xrayIdx + delta + XRAY_CASES.length) % XRAY_CASES.length;
+            renderXray();
+        }
+
+        function renderSpeaking() {
+            const scene = SPEAKING_SCENES[spkIdx % SPEAKING_SCENES.length];
+            document.getElementById('spk-dialogue-lines').innerHTML = `
+                <div class="font-extrabold text-sm text-teal-700 dark:text-teal-300">${scene.title}</div>
+                ${scene.lines.map(l => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="text-[11px] font-black uppercase text-indigo-600 dark:text-indigo-400">${l.speaker}</span>
+                            <p class="text-sm font-bold text-slate-900 dark:text-white">${l.en}</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">${l.vi}</p>
+                        </div>
+                        <button type="button" onclick="speakText('${l.en.replace(/'/g, "\\'")}')" class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-300 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-volume-high text-xs"></i>
+                        </button>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function randomSpeakingCard() {
+            spkIdx = (spkIdx + 1) % SPEAKING_SCENES.length;
+            renderSpeaking();
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. LUYỆN ĐỀ (QUIZ TỔNG HỢP + TỪ LOẠI/BỊ ĐỘNG + ER + THI ĐỀ THẬT 50 CÂU)
+        // ---------------------------------------------------------------------
+        function switchPracticeSubMode(sub) {
+            practiceSubMode = sub;
+            clearInterval(erTimer);
+            if (sub !== 'mock') clearInterval(mockTimer);
+
+            ['quiz', 'pospassive', 'clinical', 'mock'].forEach(s => {
+                const btn = document.getElementById(`subtab-${s}`);
+                if (!btn) return;
+                btn.className = s === sub
+                    ? 'px-3 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-sm transition'
+                    : 'px-3 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+            });
+
+            document.getElementById('subview-quiz').classList.toggle('hidden', sub !== 'quiz' && sub !== 'pospassive');
+            document.getElementById('subview-clinical').classList.toggle('hidden', sub !== 'clinical');
+            document.getElementById('subview-mock').classList.toggle('hidden', sub !== 'mock');
+
+            if (sub === 'quiz') {
+                document.getElementById('quiz-source-bar').classList.remove('hidden');
+                document.getElementById('pospassive-filter-bar').classList.add('hidden');
+                document.getElementById('pospassive-filter-bar').classList.remove('flex');
+                generateQuizQuestion();
+            } else if (sub === 'pospassive') {
+                document.getElementById('quiz-source-bar').classList.add('hidden');
+                document.getElementById('pospassive-filter-bar').classList.remove('hidden');
+                document.getElementById('pospassive-filter-bar').classList.add('flex');
+                generateQuizQuestion();
+            } else if (sub === 'clinical') {
+                const clk = document.getElementById('er-clock');
+                if (clk) clk.textContent = new Date().toTimeString().slice(0, 5);
+            } else if (sub === 'mock') {
+                populateMockSetSelector();
+            }
+        }
+
+        function setQuizSource(src) {
+            quizSource = src;
+            document.querySelectorAll('.qsrc-btn').forEach(b => {
+                b.className = b.id === `qsrc-${src}`
+                    ? 'qsrc-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white'
+                    : 'qsrc-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+            });
+            generateQuizQuestion();
+        }
+
+        function setPosFilter(f) {
+            posFilter = f;
+            ['ALL', 'POS', 'PASSIVE'].forEach(k => {
+                const b = document.getElementById(`posf-${k}`);
+                if (!b) return;
+                b.className = k === f
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+            });
+            generateQuizQuestion();
+        }
+
+        function getQuizBucketKey() {
+            return `${practiceSubMode}_${currentUnit}_${practiceSubMode === 'pospassive' ? posFilter : quizSource}`;
+        }
+
+        function buildPracticeQuizPool() {
+            const all = getAllVocab();
+            const vocabItems = all.map(w => ({
+                id: `qv_${w.id}`,
+                vocabId: w.id,
+                unit: w.unit,
+                unitName: w.unitName,
+                quizType: 'Từ vựng Y khoa',
+                quizPrompt: w.quizPrompt || `Thuật ngữ mang nghĩa "${w.meaning}" là:`,
+                word: w.word,
+                meaning: w.meaning,
+                tip: w.tip,
+                distractors: all.filter(o => o.id !== w.id).sort(() => Math.random() - 0.5).slice(0, 3).map(o => o.word)
+            }));
+
+            const posItems = [...POS_PASSIVE_BANK, ...extraPracticeItems];
+
+            if (practiceSubMode === 'pospassive') {
+                let pool = posItems;
+                if (!['all', 'weak', 'custom'].includes(currentUnit)) {
+                    const sub = pool.filter(p => p.unit === currentUnit);
+                    if (sub.length) pool = sub;
+                }
+                if (posFilter !== 'ALL') {
+                    const fPool = pool.filter(p => p.category === posFilter);
+                    if (fPool.length) pool = fPool;
+                }
+                return pool;
+            }
+
+            let scopedVocab = vocabItems;
+            let scopedPos = posItems;
+            if (!['all', 'weak', 'custom'].includes(currentUnit)) {
+                const uv = vocabItems.filter(v => v.unit === currentUnit);
+                if (uv.length) scopedVocab = uv;
+                const up = posItems.filter(p => p.unit === currentUnit);
+                if (up.length) scopedPos = up;
+            }
+
+            if (quizSource === 'vocab') return scopedVocab;
+            if (quizSource === 'grammar') return scopedPos;
+            return [...scopedVocab, ...scopedPos];
+        }
+
+        function generateQuizQuestion(preferredId = null) {
+            isQuizLocked = false;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            const pool = buildPracticeQuizPool();
+            const bucket = getQuizBucketKey();
+            const doneIds = state.quizDoneMap[bucket] || [];
+            const retryIds = state.quizRetryMap[bucket] || [];
+
+            const doneCount = pool.filter(q => doneIds.includes(q.id)).length;
+            document.getElementById('quiz-progress-text').textContent = `${doneCount} / ${pool.length} câu đúng`;
+
+            const activeRetries = retryIds.filter(id => pool.some(q => q.id === id) && !doneIds.includes(id));
+            const rBadge = document.getElementById('quiz-retry-badge');
+            if (activeRetries.length) {
+                rBadge.classList.remove('hidden');
+                rBadge.textContent = `🔁 ${activeRetries.length} câu sai chờ làm lại`;
+            } else {
+                rBadge.classList.add('hidden');
+            }
+
+            const remaining = pool.filter(q => !doneIds.includes(q.id));
+            if (!remaining.length) {
+                document.getElementById('quiz-question-text').innerHTML = `🎉 Hoàn thành <b>${pool.length}/${pool.length}</b> câu của mục này! Bấm "Làm lại vòng mới" để ôn lại.`;
+                document.getElementById('quiz-clue-hint').classList.add('hidden');
+                document.getElementById('quiz-options').innerHTML = `
+                    <button type="button" onclick="resetCurrentQuizProgress()" class="col-span-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i>Làm lại vòng mới
+                    </button>
+                `;
+                return;
+            }
+
+            let chosen = preferredId ? remaining.find(q => q.id === preferredId) : null;
+            if (!chosen) {
+                const candidates = remaining.filter(q => !currentQuizItem || q.id !== currentQuizItem.id || remaining.length === 1);
+                chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            }
+            currentQuizItem = chosen;
+
+            document.getElementById('quiz-retry-tag').classList.toggle('hidden', !activeRetries.includes(chosen.id));
+            document.getElementById('quiz-q-type').textContent = chosen.quizType || 'Luyện Đề Y Khoa';
+            document.getElementById('quiz-unit-tag').textContent = `Unit ${chosen.unit}: ${chosen.unitName || ''}`;
+            document.getElementById('quiz-question-text').textContent = chosen.quizPrompt;
+
+            const clueEl = document.getElementById('quiz-clue-hint');
+            if (chosen.clueHint) {
+                clueEl.textContent = chosen.clueHint;
+                clueEl.classList.remove('hidden');
+            } else {
+                clueEl.classList.add('hidden');
+            }
+
+            const options = [chosen.word, ...(chosen.distractors || []).slice(0, 3)].sort(() => Math.random() - 0.5);
+            const optBox = document.getElementById('quiz-options');
+            optBox.innerHTML = '';
+
+            options.forEach((opt, idx) => {
+                const letter = ['A', 'B', 'C', 'D'][idx] || '';
+                const wrap = document.createElement('div');
+                wrap.className = 'flex flex-col gap-2';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 border-2 border-slate-200 dark:border-slate-800 text-left font-bold text-sm sm:text-base text-slate-800 dark:text-slate-100 transition flex items-center gap-3 min-h-[52px]';
+                btn.innerHTML = `<span class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs flex items-center justify-center shrink-0">${letter}</span><span class="flex-1">${opt}</span>`;
+                btn.onclick = () => handleQuizSelection(btn, wrap, opt);
+
+                wrap.appendChild(btn);
+                optBox.appendChild(wrap);
+            });
+        }
+
+        function handleQuizSelection(btnEl, wrapEl, chosenOpt) {
+            if (isQuizLocked || !currentQuizItem) return;
+            const bucket = getQuizBucketKey();
+            if (!state.quizDoneMap[bucket]) state.quizDoneMap[bucket] = [];
+            if (!state.quizRetryMap[bucket]) state.quizRetryMap[bucket] = [];
+
+            quizAttempts++;
+            const isCorrect = chosenOpt === currentQuizItem.word;
+
+            if (isCorrect) {
+                isQuizLocked = true;
+                quizCorrect++;
+                quizScore += 10;
+                quizStreak++;
+                playTone(true);
+                addXP(10);
+
+                btnEl.classList.remove('bg-white', 'dark:bg-slate-900', 'border-slate-200', 'dark:border-slate-800');
+                btnEl.classList.add('bg-emerald-50', 'dark:bg-emerald-950/60', 'border-emerald-500', 'text-emerald-800', 'dark:text-emerald-200', 'animate-pop');
+
+                if (!state.quizDoneMap[bucket].includes(currentQuizItem.id)) {
+                    state.quizDoneMap[bucket].push(currentQuizItem.id);
+                }
+                state.quizRetryMap[bucket] = state.quizRetryMap[bucket].filter(id => id !== currentQuizItem.id);
+                if (currentQuizItem.vocabId && !state.masteredIds.includes(currentQuizItem.vocabId)) {
+                    state.masteredIds.push(currentQuizItem.vocabId);
+                }
+                saveState();
+
+                const inlineNext = document.createElement('button');
+                inlineNext.type = 'button';
+                inlineNext.className = 'w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition animate-pop flex items-center justify-center gap-1.5';
+                inlineNext.innerHTML = '<span>Câu tiếp theo</span><i class="fa-solid fa-arrow-right"></i>';
+                inlineNext.onclick = () => generateQuizQuestion();
+                wrapEl.appendChild(inlineNext);
+
+                const fb = document.getElementById('quiz-feedback');
+                fb.classList.remove('hidden', 'bg-rose-50', 'border-rose-300', 'bg-emerald-50', 'border-emerald-300');
+                fb.classList.add('bg-emerald-50/90', 'dark:bg-emerald-950/40', 'border-emerald-300', 'dark:border-emerald-800');
+                document.getElementById('quiz-fb-icon').className = 'w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center shrink-0 text-white font-bold';
+                document.getElementById('quiz-fb-icon').innerHTML = '<i class="fa-solid fa-check"></i>';
+                document.getElementById('quiz-fb-title').textContent = 'Chính xác! Đã lưu hoàn thành câu này.';
+                document.getElementById('quiz-fb-meaning').textContent = `Đáp án: ${currentQuizItem.word} — ${currentQuizItem.meaning}`;
+                document.getElementById('quiz-fb-tip').textContent = currentQuizItem.tip || '';
+            } else {
+                quizStreak = 0;
+                playTone(false);
+                btnEl.disabled = true;
+                btnEl.classList.add('bg-rose-50', 'dark:bg-rose-950/60', 'border-rose-500', 'text-rose-700', 'dark:text-rose-300', 'animate-shake');
+                if (!state.quizRetryMap[bucket].includes(currentQuizItem.id)) {
+                    state.quizRetryMap[bucket].push(currentQuizItem.id);
+                }
+                if (currentQuizItem.vocabId && !state.weakIds.includes(currentQuizItem.vocabId)) {
+                    state.weakIds.push(currentQuizItem.vocabId);
+                }
+                saveState();
+                showToast('🔁 Chưa đúng! Câu này sẽ quay lại để bạn luyện thêm.');
+            }
+
+            document.getElementById('quiz-score').textContent = quizScore;
+            document.getElementById('quiz-streak').textContent = `${quizStreak} 🔥`;
+            document.getElementById('quiz-accuracy').textContent = `${quizAttempts ? Math.round((quizCorrect / quizAttempts) * 100) : 100}%`;
+        }
+
+        function resetCurrentQuizProgress() {
+            const bucket = getQuizBucketKey();
+            state.quizDoneMap[bucket] = [];
+            state.quizRetryMap[bucket] = [];
+            saveState();
+            generateQuizQuestion();
+            showToast('🔄 Đã làm mới vòng luyện đề!');
+        }
+
+        function generateAIQuestionsForTopic() {
+            const u = ['all', 'weak', 'custom'].includes(currentUnit) ? '1' : currentUnit;
+            const uName = (VOCAB_BANK.find(v => v.unit === u) || VOCAB_BANK[0]).unitName;
+            const id1 = `ex_pos_${Date.now()}`;
+            const id2 = `ex_pas_${Date.now()}`;
+
+            extraPracticeItems.unshift(
+                {
+                    id: id1,
+                    category: 'POS',
+                    unit: u,
+                    unitName: uName,
+                    quizType: 'Từ Loại Trước/Sau (Mới tạo)',
+                    clueHint: '🔍 Đứng sau mạo từ "the" và trước danh từ "procedure" → cần Tính từ.',
+                    quizPrompt: `In ${uName}, the _______ procedure must be performed carefully.`,
+                    word: 'clinical (Tính từ)',
+                    meaning: 'lâm sàng (Tính từ bổ nghĩa cho danh từ "procedure").',
+                    tip: 'Giữa "the" và "Danh từ" thường là Tính từ.',
+                    distractors: ['clinic (Danh từ)', 'clinically (Trạng từ)', 'clinician (Người hành nghề)']
+                },
+                {
+                    id: id2,
+                    category: 'PASSIVE',
+                    unit: u,
+                    unitName: uName,
+                    quizType: 'Câu Bị Động (Mới tạo)',
+                    clueHint: '🔍 Chủ ngữ vật "Patient records" + "by nurses" → Bị động: are + V3/ed.',
+                    quizPrompt: `In ${uName}, patient records _______ regularly by the care team.`,
+                    word: 'are updated (Bị động)',
+                    meaning: 'được cập nhật (Bị động hiện tại đơn: are + V3/ed).',
+                    tip: 'Hồ sơ được nhân viên cập nhật → dùng bị động.',
+                    distractors: ['update (Chủ động)', 'updating (V-ing)', 'updates (Chia số ít)']
+                }
+            );
+            showToast(`✨ Đã tạo thêm 2 câu mới cho chủ đề ${uName}!`);
+            generateQuizQuestion(practiceSubMode === 'pospassive' && posFilter === 'PASSIVE' ? id2 : id1);
+        }
+
+        // ER Shift
+        function erStartShift() {
+            const all = getAllVocab();
+            const pool = ['all', 'weak', 'custom'].includes(currentUnit) ? all : all.filter(w => w.unit === currentUnit);
+            erDeck = (pool.length ? pool : all).slice().sort(() => Math.random() - 0.5).slice(0, 6);
+            erIdx = 0;
+            erSaved = 0;
+            document.getElementById('er-lobby').classList.add('hidden');
+            document.getElementById('er-game').classList.remove('hidden');
+            erRenderCase();
+        }
+
+        function erRenderCase() {
+            clearInterval(erTimer);
+            if (erIdx >= erDeck.length) {
+                document.getElementById('er-game').classList.add('hidden');
+                document.getElementById('er-lobby').classList.remove('hidden');
+                showToast(`Hoàn thành ca trực! Cứu sống ${erSaved}/${erDeck.length} ca.`);
+                return;
+            }
+            erLocked = false;
+            erTimeLeft = 15;
+            const c = erDeck[erIdx];
+            const all = getAllVocab();
+            document.getElementById('er-bed').textContent = `Giường ${erIdx + 1}/${erDeck.length}`;
+            document.getElementById('er-saved').textContent = `Cứu sống: ${erSaved}`;
+            document.getElementById('er-timer-text').textContent = '15s';
+            document.getElementById('er-sentence').textContent = c.quizPrompt || `Ca cấp cứu liên quan tới "${c.meaning}" (${c.unitName}):`;
+            document.getElementById('er-feedback').classList.add('hidden');
+
+            const opts = [c.word, ...all.filter(x => x.id !== c.id).sort(() => Math.random() - 0.5).slice(0, 3).map(x => x.word)].sort(() => Math.random() - 0.5);
+            document.getElementById('er-options').innerHTML = opts.map(o => `<button type="button" onclick="erAnswer('${o.replace(/'/g, "\\'")}')" class="p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left font-bold text-sm text-white transition">${o}</button>`).join('');
+
+            erTimer = setInterval(() => {
+                erTimeLeft--;
+                document.getElementById('er-timer-text').textContent = `${erTimeLeft}s`;
+                if (erTimeLeft <= 0) { clearInterval(erTimer); erAnswer('__TIMEOUT__'); }
+            }, 1000);
+        }
+
+        function erAnswer(opt) {
+            if (erLocked) return;
+            erLocked = true;
+            clearInterval(erTimer);
+            const c = erDeck[erIdx];
+            const fb = document.getElementById('er-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-500', 'bg-rose-950/80', 'border-rose-500');
+            if (opt === c.word) {
+                erSaved++;
+                playTone(true);
+                addXP(15);
+                fb.classList.add('bg-emerald-950/80', 'border-emerald-500');
+                fb.innerHTML = `<div class="font-black text-sm text-emerald-300">✅ XỬ TRÍ CHÍNH XÁC! (${c.word} — ${c.meaning})</div><p class="text-xs text-slate-200 mt-1">${c.tip}</p><button type="button" onclick="erIdx++;erRenderCase();" class="mt-3 w-full py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs">Ca tiếp theo →</button>`;
+            } else {
+                playTone(false);
+                fb.classList.add('bg-rose-950/80', 'border-rose-500');
+                fb.innerHTML = `<div class="font-black text-sm text-rose-300">❌ ĐÁP ÁN ĐÚNG: ${c.word} (${c.meaning})</div><p class="text-xs text-slate-200 mt-1">${c.tip}</p><button type="button" onclick="erIdx++;erRenderCase();" class="mt-3 w-full py-2.5 rounded-xl bg-red-600 text-white font-black text-xs">Ca tiếp theo →</button>`;
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 9. THI ĐỀ THẬT CB0110 (50 BỘ ĐỀ: MỖI ĐỀ 50 CÂU, ĐỌC HIỂU KHÔNG LẶP)
+        // ---------------------------------------------------------------------
+        function build50QuestionExam(forcedCode = null) {
+            const selVal = forcedCode !== null ? String(forcedCode) : 'auto';
+            let chosenSet;
+
+            if (selVal !== 'auto') {
+                chosenSet = EXAM_SETS_50.find(s => String(s.code) === selVal) || EXAM_SETS_50[0];
+            } else {
+                const unusedSets = EXAM_SETS_50.filter(s => !(state.usedMockCodes || []).includes(s.code));
+                const candidateSets = unusedSets.length ? unusedSets : EXAM_SETS_50;
+                chosenSet = candidateSets[Math.floor(Math.random() * candidateSets.length)];
+            }
+
+            currentMockCode = chosenSet.code;
+            currentMockSetNumber = chosenSet.setNumber;
+            if (!state.usedMockCodes) state.usedMockCodes = [];
+            if (!state.usedMockCodes.includes(currentMockCode)) state.usedMockCodes.push(currentMockCode);
+            saveState();
+
+            const singlePool = [...SINGLE_EXAM_BANK].sort(() => Math.random() - 0.5);
+            const selectedSingles = singlePool.slice(0, 40).map(item => ({
+                isGroup: false,
+                points: 0.1,
+                q: item.q,
+                options: [...item.options].sort(() => Math.random() - 0.5),
+                answer: item.answer,
+                explain: item.explain
+            }));
+
+            const p1 = chosenSet.mcqGroup;
+            const p2 = chosenSet.tfGroup;
+
+            const group1 = p1.questions.map((gq, idx) => ({
+                isGroup: true,
+                points: 0.3,
+                groupId: p1.id,
+                groupTitle: p1.title,
+                passageText: p1.text,
+                isFirstInGroup: idx === 0,
+                q: gq.q,
+                options: gq.options,
+                answer: gq.answer,
+                explain: gq.explain
+            }));
+
+            const group2 = p2.questions.map((gq, idx) => ({
+                isGroup: true,
+                points: 0.3,
+                groupId: p2.id,
+                groupTitle: p2.title,
+                passageText: p2.text,
+                isFirstInGroup: idx === 0,
+                q: gq.q,
+                options: ['True', 'False'],
+                answer: gq.answer,
+                explain: gq.explain
+            }));
+
+            const assembled = [
+                ...selectedSingles.slice(0, 3),
+                ...group1,
+                ...selectedSingles.slice(3, 11),
+                ...group2,
+                ...selectedSingles.slice(11, 40)
+            ];
+
+            return assembled.map((item, idx) => ({ ...item, index: idx }));
+        }
+
+        function startMockExam(forcedCode = null) {
+            mockQuestions = build50QuestionExam(forcedCode);
+            mockUserAnswers = {};
+            mockFlags = {};
+            mockCurrentIdx = 0;
+            mockSecondsLeft = 45 * 60;
+
+            document.getElementById('mock-lobby').classList.add('hidden');
+            document.getElementById('mock-result').classList.add('hidden');
+            document.getElementById('mock-submit-confirm').classList.add('hidden');
+            document.getElementById('mock-active').classList.remove('hidden');
+            document.getElementById('mock-paper-code').textContent = `BỘ ĐỀ #${currentMockSetNumber} · MÃ ĐỀ: ${currentMockCode}`;
+            const badge = document.getElementById('mock-toolbar-set-badge');
+            if (badge) badge.textContent = `Đề #${currentMockSetNumber}`;
+            renderMockPaper();
+            renderMockSheetGrid();
+
+            if (mockTimer) clearInterval(mockTimer);
+            mockTimer = setInterval(() => {
+                mockSecondsLeft--;
+                const mins = String(Math.floor(Math.max(0, mockSecondsLeft) / 60)).padStart(2, '0');
+                const secs = String(Math.max(0, mockSecondsLeft) % 60).padStart(2, '0');
+                const tEl = document.getElementById('mock-timer-text');
+                if (tEl) tEl.textContent = `${mins}:${secs}`;
+                if (mockSecondsLeft <= 0) {
+                    clearInterval(mockTimer);
+                    finishMockExam();
+                }
+            }, 1000);
+        }
+
+        function renderMockPaper() {
+            const body = document.getElementById('mock-paper-body');
+            if (!body) return;
+
+            const dockLabel = document.getElementById('mock-dock-label');
+            if (dockLabel) dockLabel.textContent = `Câu ${mockCurrentIdx + 1} / 50`;
+
+            body.innerHTML = '';
+
+            mockQuestions.forEach(item => {
+                if (item.isGroup && item.isFirstInGroup) {
+                    const passageBox = document.createElement('div');
+                    passageBox.className = 'p-3.5 sm:p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-2';
+                    passageBox.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-black text-indigo-800 dark:text-indigo-300"><i class="fa-solid fa-book-open mr-1"></i>${item.groupTitle}</span>
+                            <button type="button" onclick="this.parentElement.nextElementSibling.classList.toggle('hidden')" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 underline">Ẩn/Hiện bài đọc</button>
+                        </div>
+                        <p class="text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-200 font-medium">${item.passageText}</p>
+                    `;
+                    body.appendChild(passageBox);
+                }
+
+                const card = document.createElement('div');
+                card.id = `mock-q-card-${item.index}`;
+                card.className = `p-3.5 sm:p-4 rounded-2xl border ${item.isGroup ? 'border-indigo-200/80 dark:border-indigo-800/70 bg-indigo-50/20 dark:bg-indigo-950/10' : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/30'} space-y-2.5 transition`;
+
+                const isFlagged = !!mockFlags[item.index];
+                const headerHtml = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-relaxed">
+                            <span class="inline-block px-2 py-0.5 mr-1.5 rounded-md ${item.isGroup ? 'bg-indigo-600 text-white' : 'bg-slate-800 dark:bg-slate-700 text-white'} font-mono text-[11px]">Câu ${item.index + 1}</span>
+                            <span>${item.q}</span>
+                        </div>
+                        <button type="button" onclick="toggleMockFlag(${item.index})" class="px-2 py-1 rounded-lg text-xs font-bold shrink-0 ${isFlagged ? 'bg-amber-400 text-slate-950' : 'bg-slate-200/70 dark:bg-slate-700 text-slate-500'}" title="Đánh dấu xem lại">
+                            <i class="fa-solid fa-flag"></i>
+                        </button>
+                    </div>
+                `;
+
+                const optsWrap = document.createElement('div');
+                optsWrap.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1';
+
+                item.options.forEach((opt, optIdx) => {
+                    const letter = ['A', 'B', 'C', 'D'][optIdx];
+                    const selected = mockUserAnswers[item.index] === opt;
+                    const optBtn = document.createElement('button');
+                    optBtn.type = 'button';
+                    optBtn.className = selected
+                        ? 'w-full text-left p-3 rounded-xl bg-teal-600 text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-2.5 min-h-[48px]'
+                        : 'w-full text-left p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-teal-50 dark:hover:bg-teal-950/40 border border-slate-200 dark:border-slate-700 font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 flex items-center gap-2.5 min-h-[48px]';
+                    optBtn.innerHTML = `<span class="w-6 h-6 rounded-full ${selected ? 'bg-white text-teal-700' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'} flex items-center justify-center text-xs font-black shrink-0">${letter}</span><span class="flex-1">${opt}</span>`;
+                    optBtn.onclick = () => selectMockAnswer(item.index, opt);
+                    optsWrap.appendChild(optBtn);
+                });
+
+                card.innerHTML = headerHtml;
+                card.appendChild(optsWrap);
+                body.appendChild(card);
+            });
+        }
+
+        function selectMockAnswer(qIdx, opt) {
+            mockUserAnswers[qIdx] = opt;
+            mockCurrentIdx = qIdx;
+            updateMockAnsweredCount();
+            renderMockPaper();
+            renderMockSheetGrid();
+        }
+
+        function toggleMockFlag(qIdx) {
+            mockFlags[qIdx] = !mockFlags[qIdx];
+            renderMockPaper();
+            renderMockSheetGrid();
+        }
+
+        function updateMockAnsweredCount() {
+            const count = Object.keys(mockUserAnswers).length;
+            const el = document.getElementById('mock-answered-count');
+            if (el) el.textContent = count;
+        }
+
+        function renderMockSheetGrid() {
+            const containers = [
+                document.getElementById('mock-sheet-grid'),
+                document.getElementById('mock-mobile-sheet-grid')
+            ];
+
+            containers.forEach(container => {
+                if (!container) return;
+                container.innerHTML = '';
+                mockQuestions.forEach((q, idx) => {
+                    const answered = mockUserAnswers[idx] !== undefined;
+                    const flagged = !!mockFlags[idx];
+                    const isCurrent = idx === mockCurrentIdx;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+
+                    let cls = 'h-9 rounded-lg font-mono text-xs font-black transition flex items-center justify-center ';
+                    if (flagged) cls += 'bg-amber-400 text-slate-950 ';
+                    else if (answered) cls += 'bg-teal-600 text-white ';
+                    else if (q.isGroup) cls += 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700 ';
+                    else cls += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 ';
+
+                    if (isCurrent) cls += 'ring-2 ring-rose-500 ';
+
+                    btn.className = cls;
+                    btn.textContent = idx + 1;
+                    btn.onclick = () => {
+                        toggleMockMobileSheet(false);
+                        jumpToMockQuestion(idx);
+                    };
+                    container.appendChild(btn);
+                });
+            });
+        }
+
+        function jumpToMockQuestion(idx) {
+            mockCurrentIdx = idx;
+            renderMockSheetGrid();
+            const dockLabel = document.getElementById('mock-dock-label');
+            if (dockLabel) dockLabel.textContent = `Câu ${mockCurrentIdx + 1} / 50`;
+
+            const card = document.getElementById(`mock-q-card-${idx}`);
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.classList.add('ring-2', 'ring-teal-500');
+                setTimeout(() => card.classList.remove('ring-2', 'ring-teal-500'), 1100);
+            }
+        }
+
+        function prevMockQuestion() {
+            mockCurrentIdx = (mockCurrentIdx - 1 + 50) % 50;
+            jumpToMockQuestion(mockCurrentIdx);
+        }
+
+        function nextMockQuestion() {
+            mockCurrentIdx = (mockCurrentIdx + 1) % 50;
+            jumpToMockQuestion(mockCurrentIdx);
+        }
+
+        function toggleMockMobileSheet(forceOpen) {
+            const drawer = document.getElementById('mock-mobile-sheet-drawer');
+            if (!drawer) return;
+            if (typeof forceOpen === 'boolean') {
+                drawer.classList.toggle('hidden', !forceOpen);
+            } else {
+                drawer.classList.toggle('hidden');
+            }
+            if (!drawer.classList.contains('hidden')) renderMockSheetGrid();
+        }
+
+        function jumpToFirstUnansweredMock() {
+            const firstEmpty = mockQuestions.findIndex((_, idx) => mockUserAnswers[idx] === undefined);
+            if (firstEmpty === -1) {
+                showToast('✅ Bạn đã tô đủ 50/50 câu!');
+            } else {
+                jumpToMockQuestion(firstEmpty);
+            }
+        }
+
+        function requestSubmitMockExam() {
+            const answered = Object.keys(mockUserAnswers).length;
+            const confirmBox = document.getElementById('mock-submit-confirm');
+            const msgEl = document.getElementById('mock-submit-msg');
+            if (msgEl) {
+                msgEl.textContent = answered < 50
+                    ? `Bạn mới tô ${answered}/50 câu (còn ${50 - answered} câu trống). Bạn chắc chắn muốn nộp bài?`
+                    : 'Bạn đã tô đủ 50/50 câu. Xác nhận nộp bài ngay?';
+            }
+            if (confirmBox) confirmBox.classList.remove('hidden');
+        }
+
+        function cancelSubmitMockExam() {
+            const confirmBox = document.getElementById('mock-submit-confirm');
+            if (confirmBox) confirmBox.classList.add('hidden');
+        }
+
+        function finishMockExam() {
+            if (mockTimer) clearInterval(mockTimer);
+            document.getElementById('mock-submit-confirm').classList.add('hidden');
+            document.getElementById('mock-active').classList.add('hidden');
+            document.getElementById('mock-result').classList.remove('hidden');
+
+            let score7 = 0;
+            let singleCorrect = 0;
+            let groupCorrect = 0;
+            const reviewList = document.getElementById('mock-review-list');
+            reviewList.innerHTML = '';
+
+            mockQuestions.forEach((q, idx) => {
+                const userAns = mockUserAnswers[idx];
+                const isRight = userAns === q.answer;
+                if (isRight) {
+                    score7 += q.points;
+                    if (q.isGroup) groupCorrect++;
+                    else singleCorrect++;
+                }
+
+                const row = document.createElement('div');
+                row.className = `p-3.5 rounded-2xl border-2 ${isRight ? 'bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800' : 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800'} space-y-1 text-xs sm:text-sm`;
+                row.innerHTML = `
+                    <div class="font-extrabold flex items-center justify-between">
+                        <span>Câu ${idx + 1} (${q.points}đ): ${isRight ? '✅ Đúng' : '❌ Sai'}</span>
+                        <span class="text-[11px] font-mono text-slate-500">Bạn chọn: ${userAns || 'Bỏ trống'}</span>
+                    </div>
+                    <p class="font-bold text-slate-800 dark:text-slate-200">${q.q}</p>
+                    <p class="text-teal-700 dark:text-teal-300 font-bold">Đáp án chuẩn: ${q.answer}</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">💡 ${q.explain}</p>
+                `;
+                reviewList.appendChild(row);
+            });
+
+            score7 = Math.round(score7 * 10) / 10;
+            const score10 = ((score7 / 7.0) * 10).toFixed(2);
+            let grade = 'Chưa đạt';
+            if (score10 >= 8.5) grade = 'Giỏi (A)';
+            else if (score10 >= 7.0) grade = 'Khá (B)';
+            else if (score10 >= 5.5) grade = 'Trung bình (C)';
+            else if (score10 >= 4.0) grade = 'Đạt (D)';
+
+            document.getElementById('mock-score-7').textContent = score7.toFixed(1);
+            document.getElementById('mock-score-10').textContent = `${score10} / 10`;
+            document.getElementById('mock-grade-label').textContent = grade;
+            document.getElementById('mock-single-correct').textContent = `${singleCorrect}/40`;
+            document.getElementById('mock-group-correct').textContent = `${groupCorrect}/10`;
+
+            addXP(Math.round(score7 * 15));
+            playTone(score7 >= 3.5);
+            if (score7 >= 5.0 && typeof confetti === 'function') {
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ---------------------------------------------------------------------
+        // 10. CHEATSHEET, CUSTOM WORDS, CLOUD SYNC & DEVICE LAYOUT SWITCHER
+        // ---------------------------------------------------------------------
+        function renderCheatSheet() {
+            const q = (document.getElementById('cheatsheet-search')?.value || '').trim().toLowerCase();
+            const list = getAllVocab().filter(v =>
+                !q || v.word.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q) || (v.unitName || '').toLowerCase().includes(q)
+            );
+            document.getElementById('cheatsheet-list').innerHTML = list.map(v => `
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-black text-teal-700 dark:text-teal-300 text-sm">${v.word}</span>
+                        <span class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 text-[10px] font-bold">${v.unitName || v.unit}</span>
+                    </div>
+                    <p class="font-bold">${v.meaning}</p>
+                    <p class="text-slate-500 dark:text-slate-400">${v.tip}</p>
+                </div>
+            `).join('');
+        }
+
+        function openAddWordModal() { document.getElementById('add-word-modal').classList.remove('hidden'); }
+        function closeAddWordModal() { document.getElementById('add-word-modal').classList.add('hidden'); }
+
+        function saveCustomWord() {
+            const en = document.getElementById('custom-en').value.trim();
+            const vi = document.getElementById('custom-vi').value.trim();
+            const unit = document.getElementById('custom-unit').value;
+            if (!en || !vi) {
+                showToast('Vui lòng nhập đầy đủ từ tiếng Anh và nghĩa tiếng Việt.');
+                return;
+            }
+            const uName = (VOCAB_BANK.find(v => v.unit === unit) || VOCAB_BANK[0]).unitName;
+            state.customWords.push({
+                id: `custom_${Date.now()}`,
+                unit,
+                unitName: uName,
+                word: en,
+                meaning: vi,
+                enDef: `Custom medical term: ${en}.`,
+                tip: 'Từ tự thêm bởi người học.',
+                quizPrompt: `Thuật ngữ mang nghĩa "${vi}" là _______:`
+            });
+            saveState();
+            applyUnitFilter();
+            renderCheatSheet();
+            closeAddWordModal();
+            document.getElementById('custom-en').value = '';
+            document.getElementById('custom-vi').value = '';
+            showToast(`✅ Đã thêm "${en}"!`);
+        }
+
+        function openCloudModal() {
+            document.getElementById('sync-code-area').value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+            document.getElementById('cloud-modal').classList.remove('hidden');
+        }
+        function closeCloudModal() { document.getElementById('cloud-modal').classList.add('hidden'); }
+
+        function copySyncCode() {
+            const area = document.getElementById('sync-code-area');
+            area.select();
+            document.execCommand('copy');
+            showToast('📋 Đã sao chép mã đồng bộ!');
+        }
+
+        function importSyncCode() {
+            try {
+                const raw = document.getElementById('sync-code-area').value.trim();
+                const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+                state = { ...state, ...parsed };
+                saveState();
+                loadState();
+                closeCloudModal();
+                showToast('☁️ Khôi phục dữ liệu thành công!');
+            } catch (e) {
+                showToast('Mã đồng bộ không hợp lệ.');
+            }
+        }
+
+        function applyDeviceLayoutMode() {
+            document.body.classList.remove('force-mobile', 'force-desktop');
+            const icon = document.getElementById('device-mode-icon');
+            const label = document.getElementById('device-mode-label');
+
+            if (deviceLayoutMode === 'mobile') {
+                document.body.classList.add('force-mobile');
+                if (icon) icon.className = 'fa-solid fa-mobile-screen-button';
+                if (label) label.textContent = 'Điện thoại';
+            } else if (deviceLayoutMode === 'desktop') {
+                document.body.classList.add('force-desktop');
+                if (icon) icon.className = 'fa-solid fa-desktop';
+                if (label) label.textContent = 'Máy tính';
+            } else {
+                const isMobile = window.innerWidth < 768;
+                if (icon) icon.className = isMobile ? 'fa-solid fa-mobile-screen-button' : 'fa-solid fa-desktop';
+                if (label) label.textContent = 'Tự động';
+            }
+
+            if (mockQuestions.length && !document.getElementById('mock-active')?.classList.contains('hidden')) {
+                renderMockPaper();
+                renderMockSheetGrid();
+            }
+        }
+
+        function cycleDeviceLayoutMode() {
+            const order = ['auto', 'desktop', 'mobile'];
+            const next = order[(order.indexOf(deviceLayoutMode) + 1) % order.length];
+            deviceLayoutMode = next;
+            localStorage.setItem('medvocab_device_layout', next);
+            applyDeviceLayoutMode();
+            const names = {
+                auto: 'Tự động nhận diện thiết bị',
+                desktop: 'Giao diện Máy tính (2 cột rộng)',
+                mobile: 'Giao diện Điện thoại (1 chạm gọn)'
+            };
+            showToast(`🖥️ Đã chuyển sang: ${names[next]}`);
+        }
+
+        window.addEventListener('resize', () => {
+            if (deviceLayoutMode === 'auto') applyDeviceLayoutMode();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyDeviceLayoutMode();
+            loadState();
+        });
+    </script>
+</body>
+</html>
